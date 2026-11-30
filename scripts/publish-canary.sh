@@ -37,5 +37,10 @@ node -e '
 # `dist/` is not committed, so build it here. `dist:publish` is the build without source or declaration maps.
 yarn dist:publish
 
+# `changeset pre exit` leaves pre.json behind in `exit` mode, and `changeset publish` then reports pre-release mode and
+# its `rc` tag even though `--tag canary` wins. The snapshot versions are already written, so remove it: the publish is a
+# plain snapshot publish under `canary`, and says so.
+rm -f .changeset/pre.json
+
 # A canary gets no git tag; only the stable job tags and creates GitHub Releases.
 yarn changeset publish --tag canary --no-git-tag

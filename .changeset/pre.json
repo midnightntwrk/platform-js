@@ -1,0 +1,8 @@
+{
+  "mode": "pre",
+  "tag": "rc",
+  "initialVersions": {
+    "@midnightntwrk/platform-js": "3.0.0"
+  },
+  "changesets": []
+}

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Releases each non-private package's current version: publishes it to npm under `latest`, pushes its
-# `<name>@<version>` git tag to origin and creates its GitHub Release.
+# `<name>@<version>` git tag to origin and creates its GitHub Release. In Changesets pre-release mode
+# (`.changeset/pre.json`), `changeset publish` uses the pre-release tag (`rc`) instead of `latest`, and the GitHub
+# Release is marked as a pre-release.
 #
 # A version counts as released when its `<name>@<version>` tag is on origin, not when it is on npm. Per package:
 #   - tag missing on origin: publish from the version's commit unless npm already has it, then tag, push, Release;
@@ -226,7 +228,12 @@ ensure_release() {
   fi
   notes_file="$TMP_ROOT/notes-${version}.md"
   printf '%s\n' "$notes" > "$notes_file"
-  gh release create "$tag" --title "$tag" --notes-file "$notes_file" --verify-tag
+  # A semver pre-release version (`4.0.0-rc.0`) gets a pre-release GitHub Release, so it never shows as Latest.
+  local prerelease=()
+  if [[ "$version" == *-* ]]; then
+    prerelease=(--prerelease)
+  fi
+  gh release create "$tag" --title "$tag" --notes-file "$notes_file" --verify-tag "${prerelease[@]+"${prerelease[@]}"}"
   echo "::notice::Created GitHub Release ${tag}"
 }
 
