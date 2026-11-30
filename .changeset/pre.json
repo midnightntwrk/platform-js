@@ -4,5 +4,13 @@
   "initialVersions": {
     "@midnightntwrk/platform-js": "3.0.0"
   },
-  "changesets": []
+  "changesets": [
+    "backfill-changelog",
+    "backfill-tests",
+    "build-straight-to-dist",
+    "jsdoc-public-exports",
+    "rename-scope-to-midnightntwrk",
+    "wallet-package-scripts",
+    "yarn-manifest-format"
+  ]
 }
