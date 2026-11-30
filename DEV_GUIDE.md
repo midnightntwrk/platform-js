@@ -306,6 +306,20 @@ commit that set the version, pushes the `@midnightntwrk/platform-js@<version>` g
 from the changelog. Each step is skipped when already done, so if a run fails partway (published but not tagged, or
 tagged but no Release), re-run the failed `publish-stable` job and it finishes the release.
 
+**Release candidates.** A release candidate (RC) goes through the same release PR and `publish-stable` job, in
+Changesets pre-release mode. A PR enters it by committing `.changeset/pre.json`, written by
+`yarn changeset pre enter rc`. While that file says `"mode": "pre"`:
+
+- the release PR versions the package as `<next version>-rc.<n>`, for example `4.0.0-rc.0`, and keeps the consumed
+  changesets, listing them in `pre.json` so they are not counted again;
+- `publish-stable` publishes under the `rc` dist-tag, not `latest`, and creates the GitHub Release as a pre-release;
+- each new bumping changeset merged to `main` makes the release PR offer the next RC (`4.0.0-rc.1`), and canaries still
+  publish as before (`scripts/publish-canary.sh` leaves pre-release mode in its throwaway checkout).
+
+Install the newest RC with `yarn add @midnightntwrk/platform-js@rc`. To release the stable version, a PR runs
+`yarn changeset pre exit` and commits the changed `pre.json`; the next release PR then versions `4.0.0`, writes one
+changelog entry from every changeset of the RCs, and deletes them. `latest` stays where it is until that stable release.
+
 **Canary build.** Every push to `main` in `canary` mode publishes a canary at once, with no approval. Its version is the
 next release plus a snapshot suffix: `<next version>-canary.<UTC timestamp>-<short sha>`, for example
 `4.0.0-canary.20261118164023-12fd0e2`. A canary is a real test of the release path (build, pack, publish, install)

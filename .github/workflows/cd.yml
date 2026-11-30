@@ -140,7 +140,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.MIDNIGHTCI_PACKAGES_WRITE }}
 
-  # Publishes under `latest`, pushes the release tag and creates the GitHub Release. Its environment requires reviewers.
+  # Publishes under `latest` (under `rc` in pre-release mode), pushes the release tag and creates the GitHub Release.
+  # Its environment requires reviewers.
   publish-stable:
     name: Publish (stable)
     needs: [version]
