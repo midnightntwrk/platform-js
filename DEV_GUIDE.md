@@ -207,8 +207,9 @@ All of them ignore `*.mjs` files (`scripts/` and `eslint.config.mjs`), which sta
 (Turbo `globalDependencies`).
 
 `els:changed` runs the language service with `--strict`, so warnings fail as well as errors. It uses the shared plugin
-config from `tsconfig.base.json` unchanged. `deterministicKeys` is an error everywhere, and no tag turns it off: tag
-keys follow [ADR-0007](docs/decisions/0007-deterministic-tag-keys.md).
+config from `tsconfig.base.json` unchanged. `deterministicKeys` is an error everywhere. The editor and `els:changed`
+check it; CI does not run the language service. No tag in `src` turns it off today: tag keys follow
+[ADR-0007](docs/decisions/0007-deterministic-tag-keys.md).
 
 ### Licence headers
 
