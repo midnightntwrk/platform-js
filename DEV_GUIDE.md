@@ -3,8 +3,8 @@
 This guide is for maintainers and contributors to the **platform-js** repository. It covers local setup, branch names,
 the commands you can run, and how tests are organised.
 
-> 💡 Using Claude Code on this repo? Recommended personal settings are in [`docs/ClaudeCode.md`](docs/ClaudeCode.md).
-> The issue-to-PR flow for agents is in [`docs/AgenticWorkflow.md`](docs/AgenticWorkflow.md).
+> 💡 Using Claude Code on this repo? Recommended personal settings are in [`docs/ClaudeCode.md`](docs/ClaudeCode.md). An
+> optional workflow for building changes with agents is in [`docs/AgenticWorkflow.md`](docs/AgenticWorkflow.md).
 
 ---
 
@@ -207,9 +207,9 @@ All of them ignore `*.mjs` files (`scripts/` and `eslint.config.mjs`), which sta
 (Turbo `globalDependencies`).
 
 `els:changed` runs the language service with `--strict`, so warnings fail as well as errors. It uses the shared plugin
-config from `tsconfig.base.json` unchanged. `deterministicKeys` is an error everywhere. The two `Context.Tag` keys in
-`Configuration.ts` turn it off with `@effect-diagnostics-next-line deterministicKeys:off`, because the keys are runtime
-identifiers other code may depend on. Renaming them is tracked in #87.
+config from `tsconfig.base.json` unchanged. `deterministicKeys` is an error everywhere. The editor and `els:changed`
+check it; CI does not run the language service. No tag in `src` turns it off today: tag keys follow
+[ADR-0007](docs/decisions/0007-deterministic-tag-keys.md).
 
 ### Licence headers
 
@@ -292,6 +292,9 @@ changes the label. A new workflow pins the same label.
 ---
 
 ## Testing Tiers
+
+**Tests first.** For a new feature or a bug fix, write the test first and run it: see it fail, for the right reason,
+before you write the code. Never weaken a failing test to fit the code.
 
 ### Package tests
 
