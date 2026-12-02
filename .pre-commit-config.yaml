@@ -1,5 +1,5 @@
-# No Prettier or ESLint hooks: they need the Yarn install, which pre-commit's isolated hook environments lack, and
-# CI's `General Checks` job already runs `yarn lint`.
+# No Prettier or ESLint hooks: they need the Yarn install, which pre-commit's isolated hook environments lack.
+# ESLint runs in CI's `General Checks` job (`yarn lint`). CI does not check Prettier: run `yarn format:check` locally.
 minimum_pre_commit_version: '4.0.0'
 
 # Each `rev` is a commit SHA with a `# frozen:` version comment, the form Renovate's pre-commit manager updates.
@@ -8,29 +8,42 @@ repos:
     rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # frozen: v6.0.0
     hooks:
       - id: trailing-whitespace
+        args: ['--markdown-linebreak-ext=md']
       - id: end-of-file-fixer
       - id: check-yaml
         args: ['--allow-multiple-documents']
       - id: check-json
       - id: check-added-large-files
+        args: ['--enforce-all']
       - id: check-merge-conflict
+        args: ['--assume-in-merge']
       - id: detect-private-key
 
   - repo: https://github.com/gitleaks/gitleaks
     rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e # frozen: v8.30.1
     hooks:
       - id: gitleaks
+      # The default hook scans only staged changes, so CI runs this one over the whole checked-out tree.
+      - id: gitleaks
+        alias: gitleaks-tree
+        name: Detect hardcoded secrets in the checked-out tree
+        entry: gitleaks dir --redact --verbose
+        stages: [manual]
+        pass_filenames: false
 
+  # The Docker hook bundles shellcheck, so actionlint checks `run:` scripts the same way locally and in CI.
   - repo: https://github.com/rhysd/actionlint
     rev: 914e7df21a07ef503a81201c76d2b11c789d3fca # frozen: v1.7.12
     hooks:
-      - id: actionlint
+      - id: actionlint-docker
 
-  # Runs offline (its default): no GitHub token is passed, so it makes no API calls.
+  # Forced offline, so a local `GH_TOKEN` or `GITHUB_TOKEN` cannot change its results.
+  # `args` replaces the hook's own, so `--no-progress` is restated.
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
     rev: c7d31dc612dffdd4d3b2f2b88b9660d3ab057ee8 # frozen: v1.33.1
     hooks:
       - id: zizmor
+        args: ['--no-progress', '--offline']
 
   - repo: https://github.com/koalaman/shellcheck-precommit
     rev: 99470f5e12208ff0fb17ab81c3c494f7620a1d8d # frozen: v0.11.0
