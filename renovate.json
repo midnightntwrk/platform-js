@@ -3,9 +3,9 @@
   "labels": ["bot:renovate"],
   "extends": ["config:best-practices", "schedule:weekly", ":disableRateLimiting"],
   "dependencyDashboard": {
-    "enabled": true
+    "enabled": true,
+    "labels": ["bot:renovate", "status:in-progress"]
   },
-  "dependencyDashboardLabels": ["bot:renovate", "status:in-progress"],
   "vulnerabilityAlerts": {
     "enabled": false
   },
@@ -89,6 +89,24 @@
       ],
       "matchPackageNames": ["changesets/action", "@changesets/cli"],
       "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": [
+        "Stay on Effect 3: no major updates of effect or any @effect/* package. Effect 4 rewrites the APIs platform-js is built on, and moves every @effect/* package to 4.x with it, so a major bump of one alone breaks the build.",
+        "Moving to Effect 4 is a migration of its own, not a dependency update. Lift this rule as part of that work."
+      ],
+      "matchPackageNames": ["effect", "@effect/**"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": [
+        "Keep @tsconfig/node22: do not replace it with a newer Node base. The package supports Node 22 (engines in package.json: ^22.22.2 || >=24.15.0), so its compile target must be the oldest supported Node.",
+        "Lift this when Node 22 leaves engines."
+      ],
+      "matchPackageNames": ["@tsconfig/node22"],
+      "matchUpdateTypes": ["replacement"],
       "enabled": false
     }
   ]
