@@ -1,11 +1,5 @@
 # platform-js
 
-<!-- prettier-ignore -->
-> [!WARNING]
-> **This repository is not live yet.** platform-js is moving here from
-> [`midnightntwrk/midnight-sdk`](https://github.com/midnightntwrk/midnight-sdk), and nothing has been released from this
-> repository. Until the first release, treat its issues as placeholders: their scope and details may change.
-
 [`@midnightntwrk/platform-js`](https://www.npmjs.com/package/@midnightntwrk/platform-js) provides core abstractions,
 utilities and types for building services and libraries that work with the Midnight blockchain. Other Midnight libraries
 and tools build on it, including [midnight-js](https://github.com/midnightntwrk/midnight-js) and
@@ -27,8 +21,8 @@ or `NodeNext` before 5.8, TypeScript rejects importing an ES module from CommonJ
 TypeScript 6.0 deprecates `node10`, so plan to move off it.
 
 Versions up to 3.0.0 were published from [`midnightntwrk/midnight-sdk`](https://github.com/midnightntwrk/midnight-sdk).
-With the first release from this repository, the package moves to the `@midnightntwrk` scope, matching the GitHub
-organisation.
+From 4.0.0, the first release from this repository, the package is published under the `@midnightntwrk` scope, matching
+the GitHub organisation.
 
 ## Usage
 
