@@ -27,16 +27,16 @@ header:
     - '**/dist/**'
     - '**/node_modules/**'
     - '.yarn/**'
-    - '**/coverage/**'
-    - '**/reports/**'
+    - 'coverage/**'
+    - 'reports/**'
+    - 'packages/*/coverage/**'
+    - 'packages/*/reports/**'
     - '**/.turbo/**'
     - '**/*.json'
     - '**/*.yaml'
     - '**/*.yml'
     - '**/*.md'
-    - 'LICENSE'
     - '**/LICENSE'
-    - 'NOTICE'
     - '**/NOTICE'
     # Gitignored working folders. In a git worktree the Docker run cannot see the main `.git`, so the tool walks the
     # whole folder and would otherwise check them.
@@ -44,5 +44,6 @@ header:
     - '.repos/**'
     - '.agents/**'
     - '.direnv/**'
+    - '.idea/**'
 
   comment: never
