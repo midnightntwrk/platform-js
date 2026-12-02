@@ -31,6 +31,7 @@ yarn changeset version --snapshot "canary.${TIMESTAMP}-${SHORT_SHA}"
 
 # Only a `-canary.` version may go out under the canary tag. With no pending changeset that bumps a package,
 # `changeset version --snapshot` still exits 0 but leaves the plain version, and `changeset publish` would upload it.
+# shellcheck disable=SC2016 # `${...}` inside the single-quoted script is a JavaScript template literal
 node -e '
   const fs = require("fs");
   const path = require("path");

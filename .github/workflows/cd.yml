@@ -519,7 +519,9 @@ jobs:
           CONSUMER: ${{ runner.temp }}/consumer
           TARBALL_DIR: ${{ runner.temp }}/tarballs
           PUBLISH_LOG: ${{ runner.temp }}/canary-publish.log
-        run: |
+        # Both `npm install`s below have no lockfile on purpose: they install the packed tarballs, and TypeScript and
+        # @types/node at the Yarn catalog's ranges, into an empty project, as a consumer would.
+        run: | # zizmor: ignore[adhoc-packages]
           set -euo pipefail
           shopt -s nullglob
           if ! grep -qF 'Packages will be released under the canary tag' "$PUBLISH_LOG"; then
