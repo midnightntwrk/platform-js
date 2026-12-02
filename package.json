@@ -36,6 +36,8 @@
     "verify:integration": "turbo run verify:integration",
     "verify:changed": "yarn format:changed && yarn lint:changed && yarn els:changed",
     "check-barrel-exports": "node scripts/check-barrel-exports.mjs",
+    "license:check": "docker run --rm --user \"$(id -u):$(id -g)\" -v \"$PROJECT_CWD:/github/workspace\" apache/skywalking-eyes@sha256:cd89ccbbcba2e87d3fb0e34b156b1da208d6c5ac1ada4e2d335e920022c765b8 header check",
+    "license:fix": "docker run --rm --user \"$(id -u):$(id -g)\" -v \"$PROJECT_CWD:/github/workspace\" apache/skywalking-eyes@sha256:cd89ccbbcba2e87d3fb0e34b156b1da208d6c5ac1ada4e2d335e920022c765b8 header fix",
     "clean": "turbo run clean",
     "publint": "turbo run publint",
     "package": "turbo run package",

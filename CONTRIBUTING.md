@@ -109,28 +109,30 @@ it if it's relevant. Ensure the title is a clear summary of the requirement and 
 - **Testing:** New functionality must include corresponding unit tests (see
   [Testing Tiers](DEV_GUIDE.md#testing-tiers)).
 - **Documentation:** Code changes should be accompanied by proposed relevant documentation updates.
-- **License:** All contributions must be compatible with the project's license. Where possible all files should have
-  this license header:
+- **License:** All contributions must be compatible with the project's license. Every `.ts`, `.js`, `.mjs`, `.cjs` and
+  `.sh` file must start with this licence header (`#` comments in shell scripts, after the shebang). The
+  `License Header Check` workflow checks it, and `yarn license:fix` adds it
+  ([`DEV_GUIDE.md` → Licence headers](DEV_GUIDE.md#licence-headers)):
 
 ```ts
-// This file is part of <REPLACE WITH REPOSITORY NAME>.
-// Copyright (C) Midnight Foundation
-// SPDX-License-Identifier: Apache-2.0
-// Licensed under the Apache License, Version 2.0 (the "License");
-// You may not use this file except in compliance with the License.
-// You may obtain a copy of the License at
-//
-//	https://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing, software
-// distributed under the License is distributed on an "AS IS" BASIS,
-// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-// See the License for the specific language governing permissions and
-// limitations under the License.
+/*
+ * This file is part of platform-js.
+ * Copyright (C) Midnight Foundation
+ * SPDX-License-Identifier: Apache-2.0
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * You may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ * http://www.apache.org/licenses/LICENSE-2.0
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 ```
 
-Where this is not possible, a copy of the Apache 2.0 or the repository's top-level LICENSE file in the same directory is
-required
+Other files that can hold a comment should carry the same header where possible. Where one cannot, a copy of the Apache
+2.0 or the repository's top-level LICENSE file in the same directory is required.
 
 ## Support and Communication:
 

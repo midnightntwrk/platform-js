@@ -83,6 +83,8 @@ yarn format:check:root       # prettier --check on root files only
 yarn format:file <files>     # prettier --write on the files named
 yarn test:tooling            # tests for the root scripts, turbo.json and Vitest configs (test/tooling/)
 yarn check-barrel-exports    # every src/effect/ module re-exported from its index.ts, nothing from internal/
+yarn license:check           # licence header on every .ts/.js/.mjs/.cjs/.sh file (.licenserc.yaml; needs Docker)
+yarn license:fix             # add missing headers; never replaces a wrong one, and puts it above a .mjs shebang
 yarn verify:check            # typecheck, typecheck:root, format:check, lint, lint:root, check-barrel-exports
 yarn verify:test             # the unit lane, plus test:tooling
 yarn verify:integration      # the integration lane

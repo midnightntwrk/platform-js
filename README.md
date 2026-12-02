@@ -113,13 +113,23 @@ yarn lint     # lint each package and the root configs
 
 ### Software Package Data Exchange (SPDX)
 
-Include the following Software Package Data Exchange (SPDX) short-form identifier in a comment at the top headers of
-each source code file.
+Every source file starts with this header, which carries the Software Package Data Exchange (SPDX) short-form
+identifier. Shell scripts use `#` comments, after the shebang. The `License Header Check` workflow checks it
+([`DEV_GUIDE.md` → Licence headers](DEV_GUIDE.md#licence-headers)).
 
-<I>// This file is part of <B>REPLACE WITH REPO-NAME</B>.<BR> // Copyright (C) Midnight Foundation<BR> //
-SPDX-License-Identifier: Apache-2.0<BR> // Licensed under the Apache License, Version 2.0 (the "License");<BR> // You
-may not use this file except in compliance with the License.<BR> // You may obtain a copy of the License at<BR> //<BR>
-// https://www.apache.org/licenses/LICENSE-2.0<BR> //<BR> // Unless required by applicable law or agreed to in writing,
-software<BR> // distributed under the License is distributed on an "AS IS" BASIS,<BR> // WITHOUT WARRANTIES OR
-CONDITIONS OF ANY KIND, either express or implied.<BR> // See the License for the specific language governing
-permissions and<BR> // limitations under the License.</I>
+```ts
+/*
+ * This file is part of platform-js.
+ * Copyright (C) Midnight Foundation
+ * SPDX-License-Identifier: Apache-2.0
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * You may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ * http://www.apache.org/licenses/LICENSE-2.0
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+```

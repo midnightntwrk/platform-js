@@ -476,6 +476,34 @@ jobs:
             (cd "$DIR" && npm pack --pack-destination "$TARBALL_DIR")
           done <<< "$DIRS"
 
+      # npm packs a package's `LICENSE` on its own but not its `NOTICE`, which ships only when `files` lists it. Every
+      # public package's tarball must hold both.
+      - name: Check each tarball holds LICENSE and NOTICE
+        run: |
+          set -euo pipefail
+          DIRS=$(node -e '
+            const fs = require("fs");
+            const path = require("path");
+            fs.readdirSync("packages")
+              .map((dir) => path.join("packages", dir))
+              .filter((dir) => fs.existsSync(path.join(dir, "package.json")))
+              .filter((dir) => !JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")).private)
+              .forEach((dir) => console.log(dir));
+          ')
+          FAILED=0
+          while IFS= read -r DIR; do
+            # shellcheck disable=SC2016 # `${...}` inside the single-quoted script is a JavaScript template literal
+            (cd "$DIR" && npm pack --dry-run --json) | node -e '
+              const [pack] = JSON.parse(require("fs").readFileSync(0, "utf8"));
+              const paths = new Set(pack.files.map((file) => file.path));
+              const missing = ["LICENSE", "NOTICE"].filter((file) => !paths.has(file));
+              missing.forEach((file) => console.error(`::error::${process.argv[1]}: the packed tarball has no ${file}`));
+              if (missing.length === 0) console.log(`${process.argv[1]}: LICENSE and NOTICE packed`);
+              process.exit(missing.length > 0 ? 1 : 0);
+            ' "$DIR" || FAILED=1
+          done <<< "$DIRS"
+          exit "$FAILED"
+
       # Every public package went through the dry-run canary publish with a real snapshot version, is still absent from
       # npm, and installs; the platform-js export map serves every public module and hides `effect/internal`; and the
       # installed types check (`tsc --strict`, library checks on) for the root, `effect` and every `effect/*` module,

@@ -1,0 +1,48 @@
+# Licence-header check for apache/skywalking-eyes: the `License Header Check` workflow and `yarn license:check` /
+# `yarn license:fix` read this file. Fix mode only adds a missing header; it never replaces a wrong one.
+header:
+  license:
+    content: |
+      This file is part of platform-js.
+      Copyright (C) Midnight Foundation
+      SPDX-License-Identifier: Apache-2.0
+      Licensed under the Apache License, Version 2.0 (the "License");
+      You may not use this file except in compliance with the License.
+      You may obtain a copy of the License at
+      http://www.apache.org/licenses/LICENSE-2.0
+      Unless required by applicable law or agreed to in writing, software
+      distributed under the License is distributed on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+      See the License for the specific language governing permissions and
+      limitations under the License.
+
+  paths:
+    - '**/*.ts'
+    - '**/*.js'
+    - '**/*.mjs'
+    - '**/*.cjs'
+    - '**/*.sh'
+
+  paths-ignore:
+    - '**/dist/**'
+    - '**/node_modules/**'
+    - '.yarn/**'
+    - '**/coverage/**'
+    - '**/reports/**'
+    - '**/.turbo/**'
+    - '**/*.json'
+    - '**/*.yaml'
+    - '**/*.yml'
+    - '**/*.md'
+    - 'LICENSE'
+    - '**/LICENSE'
+    - 'NOTICE'
+    - '**/NOTICE'
+    # Gitignored working folders. In a git worktree the Docker run cannot see the main `.git`, so the tool walks the
+    # whole folder and would otherwise check them.
+    - '.scratch/**'
+    - '.repos/**'
+    - '.agents/**'
+    - '.direnv/**'
+
+  comment: never

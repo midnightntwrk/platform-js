@@ -114,6 +114,8 @@ Run these from the repo root.
 | `yarn format:check:root`    | Checks the root files only.                                                                                                                                                     |
 | `yarn format:file <f>`      | Formats the files you name.                                                                                                                                                     |
 | `yarn check-barrel-exports` | Checks the barrels: every `src/effect/` module outside `internal/` (any depth) is in `src/effect/index.ts`, `src/index.ts` re-exports it, and no barrel re-exports `internal/`. |
+| `yarn license:check`        | Checks every `.ts`, `.js`, `.mjs`, `.cjs` and `.sh` file has the platform-js licence header (needs Docker; [Licence headers](#licence-headers)).                                |
+| `yarn license:fix`          | Adds the header to files that lack it (needs Docker; [Licence headers](#licence-headers)).                                                                                      |
 | `yarn verify:check`         | `typecheck`, `typecheck:root`, `format:check`, `lint`, `lint:root` and `check-barrel-exports`.                                                                                  |
 | `yarn verify:test`          | The unit lane, plus `test:tooling`.                                                                                                                                             |
 | `yarn verify:integration`   | The integration lane.                                                                                                                                                           |
@@ -151,6 +153,33 @@ config from `tsconfig.base.json` unchanged. `deterministicKeys` is an error ever
 `Configuration.ts` turn it off with `@effect-diagnostics-next-line deterministicKeys:off`, because the keys are runtime
 identifiers other code may depend on. Renaming them is tracked in #87.
 
+### Licence headers
+
+Every `.ts`, `.js`, `.mjs`, `.cjs` and `.sh` file starts with the platform-js licence header
+(`This file is part of platform-js.`, `Copyright (C) Midnight Foundation`, `SPDX-License-Identifier: Apache-2.0`, then
+the Apache-2.0 notice). `.licenserc.yaml` at the root holds the header text and the paths checked and ignored. The
+`License Header Check` workflow checks it with [skywalking-eyes](https://github.com/apache/skywalking-eyes) on every
+pull request ([Continuous integration](#continuous-integration)).
+
+`yarn license:check` and `yarn license:fix` run the same tool locally, through its Docker image
+(`apache/skywalking-eyes` 0.9.0, pinned by digest), against the same `.licenserc.yaml`, so they need Docker running.
+Give a new file its header with `yarn license:fix`, or copy one from a file of the same kind. Two things fix mode does
+not do:
+
+- **It never replaces a wrong header.** It only adds a header to a file that lacks one, so a file with another header
+  (copied code, an old year) ends up with two. Delete the old block first, then run `yarn license:fix`.
+- **It does not know shebangs in JavaScript.** In a `.js` or `.mjs` file that starts with `#!/usr/bin/env node`, it puts
+  the header above the shebang, and Node then fails to parse the file. Move the shebang back to line 1. In `.sh` files
+  it keeps the shebang first.
+
+In a git worktree, the container cannot reach the main `.git`, so the tool walks the whole folder rather than the git
+tree. `.licenserc.yaml` ignores the gitignored working folders (`.scratch/`, `.repos/`, `.agents/`, `.direnv/`) for that
+reason; add any other folder of untracked scripts there before you run the check.
+
+The tool is pinned in three places, all at skywalking-eyes 0.9.0: the action's commit SHA in
+`.github/workflows/license-headers.yml`, and the image digest in both `license:check` and `license:fix` in the root
+`package.json`. Bump all three together, so CI and the local scripts run the same version.
+
 ### Known failures today
 
 None today: build, tests, lint, publint and the type-check are clean on `main`, so any failure comes from your change.
@@ -178,8 +207,13 @@ which never carry changesets.
 
 A third, `Publish (dry run)` in the `CD` workflow (`.github/workflows/cd.yml`), runs on every pull request to `main`. It
 lints the workflows with actionlint, checks the publish-mode rule, rehearses a stable and a canary publish without
-uploading, and installs the packed snapshot into an empty project to import every entry point and type-check it under
-`node10`, `nodenext` and `bundler` ([Releasing](#releasing)).
+uploading, checks each packed tarball holds `LICENSE` and `NOTICE`, and installs the packed snapshot into an empty
+project to import every entry point and type-check it under `node10`, `nodenext` and `bundler`
+([Releasing](#releasing)).
+
+A fourth, `License Header Check` (`.github/workflows/license-headers.yml`), runs on every pull request to `main` and on
+every push to `main`. It fails when a checked file lacks the platform-js licence header
+([Licence headers](#licence-headers)). It is not a required status check.
 
 Every job runs on `ubuntu-26.04`, a pinned GitHub-hosted image, never `ubuntu-latest`: the image changes only when a PR
 changes the label. A new workflow pins the same label.
