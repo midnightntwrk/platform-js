@@ -12,6 +12,12 @@
   "semanticCommits": "enabled",
   "rebaseWhen": "conflicted",
   "minimumReleaseAge": "7 days",
+  "pre-commit": {
+    "enabled": true
+  },
+  "pip_requirements": {
+    "managerFilePatterns": ["/^\\.github/requirements-pre-commit\\.txt$/"]
+  },
   "packageRules": [
     {
       "description": [

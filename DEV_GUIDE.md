@@ -22,6 +22,22 @@ The repo root is a Yarn 4 workspace, built with Turborepo. Packages live in `pac
 `packages/platform-js/` (`@midnightntwrk/platform-js`). See
 [ADR-0001](docs/decisions/0001-turborepo-workspace-with-packages-folder.md).
 
+Then install [pre-commit](https://pre-commit.com/), a tool that runs a fixed set of checks before each commit, and turn
+on its git hook in your clone:
+
+```bash
+pipx install pre-commit      # or: uv tool install pre-commit
+pre-commit install
+```
+
+The hooks are listed in [`.pre-commit-config.yaml`](.pre-commit-config.yaml): whitespace and end-of-file fixes, YAML and
+JSON validity, large files, merge-conflict markers, private keys, secret scanning (gitleaks), workflow linting
+(actionlint) and workflow security (zizmor), and shell scripts (shellcheck). Each hook installs its own tool on first
+run. Run them all by hand with `pre-commit run --all-files`. Prettier and ESLint are not hooks: run `yarn format` and
+`yarn lint` ([Commands](#commands)). CI runs the same hooks with the pre-commit version pinned in
+[`.github/requirements-pre-commit.txt`](.github/requirements-pre-commit.txt)
+([Continuous integration](#continuous-integration)).
+
 ---
 
 ## Dependency versions
@@ -69,11 +85,12 @@ tar -xOf packages/platform-js/*.tgz package/package.json | node -e '
 [`renovate.json`](renovate.json) at the repo root.
 
 - **What it updates:** npm dependencies (the catalog in `.yarnrc.yml`, the package's `package.json`, and `yarn.lock`)
-  and the GitHub Actions in `.github/workflows/`. Each action is pinned to a commit SHA (an exact, unchangeable commit)
-  with its version in a trailing comment, and Renovate moves both together. It runs weekly. Its Dependency Dashboard, an
-  issue it keeps up to date, lists every pending update. The Dashboard is labelled `bot:renovate` and
-  `status:in-progress`, so it stays out of triage. The holds set in `renovate.json` (TypeScript and changesets, below)
-  don't show on the Dashboard: check them in `renovate.json`.
+  the GitHub Actions in `.github/workflows/`, the pre-commit hooks in `.pre-commit-config.yaml`, and the pre-commit
+  version in `.github/requirements-pre-commit.txt`. Each action and hook is pinned to a commit SHA (an exact,
+  unchangeable commit) with its version in a trailing comment, and Renovate moves both together. It runs weekly. Its
+  Dependency Dashboard, an issue it keeps up to date, lists every pending update. The Dashboard is labelled
+  `bot:renovate` and `status:in-progress`, so it stays out of triage. The holds set in `renovate.json` (TypeScript and
+  changesets, below) don't show on the Dashboard: check them in `renovate.json`.
 - **Its PRs:** branches named `renovate/*`, labelled `bot:renovate`, with Conventional Commit titles. Minor and patch
   updates share one PR, and major updates (a new first version number, which may break things) share another. An update
   that only moves an action to a new commit SHA, with no new version, comes as a PR of its own. `@midnightntwrk`
@@ -260,6 +277,13 @@ project to import every entry point and type-check it under `node10`, `nodenext`
 A fourth, `License Header Check` (`.github/workflows/license-headers.yml`), runs on every pull request to `main`, on
 every merge queue entry (`merge_group`) and on every push to `main`. It fails when a checked file lacks the platform-js
 licence header ([Licence headers](#licence-headers)). It is not a required status check.
+
+A fifth, `pre-commit` (`.github/workflows/pre-commit.yml`), runs on every pull request, on every merge queue entry
+(`merge_group`), on every push to `main`, and by hand (`workflow_dispatch`). Its one job, also named `pre-commit`, runs
+`pre-commit run --all-files --show-diff-on-failure`: every hook in `.pre-commit-config.yaml`, with the pre-commit
+version pinned in `.github/requirements-pre-commit.txt` ([Local setup](#local-setup)). A fixer hook that would change a
+file fails the job and shows the diff; run `pre-commit run --all-files` locally and commit the result. It is not yet a
+required status check.
 
 Every job runs on `ubuntu-26.04`, a pinned GitHub-hosted image, never `ubuntu-latest`: the image changes only when a PR
 changes the label. A new workflow pins the same label.

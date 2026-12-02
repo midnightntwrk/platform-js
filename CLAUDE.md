@@ -97,6 +97,7 @@ yarn verify:changed          # format:changed, lint:changed, then els:changed
 yarn publint                 # publish build, then publint --strict on the package
 yarn package                 # publish build, then npm pack (the .tgz lands in the package folder)
 yarn clean                   # remove dist, coverage, reports and tsconfig.*.tsbuildinfo
+pre-commit run --all-files   # every hook in .pre-commit-config.yaml, as CI's pre-commit job runs them
 yarn changeset status --since=origin/main   # the CI changeset check: fails if a package changed without one
 
 cd packages/platform-js      # the package folder

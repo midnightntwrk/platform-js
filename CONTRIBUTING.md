@@ -62,7 +62,7 @@ commit.
 - **Set up Your Development Environment:** Ensure you have the necessary tools and dependencies installed. See our
   developer [documentation](https://docs.midnight.network/) for detailed instructions.
 - **Read the Repository Guides:**
-  - [`DEV_GUIDE.md`](DEV_GUIDE.md): local setup, branch names, commands and tests.
+  - [`DEV_GUIDE.md`](DEV_GUIDE.md): local setup (including `pre-commit install`), branch names, commands and tests.
   - [`docs/CodingConventions.md`](docs/CodingConventions.md): how we write code here.
   - [`docs/ClaudeCode.md`](docs/ClaudeCode.md): recommended settings if you use Claude Code.
   - [`docs/AgenticWorkflow.md`](docs/AgenticWorkflow.md): the issue-to-PR flow for agents.

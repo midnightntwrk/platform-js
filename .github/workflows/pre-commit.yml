@@ -1,0 +1,49 @@
+name: pre-commit
+
+# Runs every hook in `.pre-commit-config.yaml` over the whole repo. The pre-commit version is pinned in
+# `.github/requirements-pre-commit.txt`, where Renovate updates it (DEV_GUIDE.md → Local setup).
+on:
+  push:
+    branches: ['main']
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+
+concurrency:
+  # Each pull request (by number) or ref gets its own group, per event, so runs of different events never cancel
+  # each other.
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  # Only pull request runs are replaced by a newer push; every commit on `main` gets a full result.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  pre-commit:
+    name: pre-commit
+    runs-on: ubuntu-26.04
+    # A hung run must not hold the runner for GitHub's 6-hour default.
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.x'
+
+      - name: Install pre-commit
+        run: pip install -r .github/requirements-pre-commit.txt
+
+      - name: Cache pre-commit hook environments
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pre-commit
+          # The hook virtualenvs point at the Python that built them, so a new Python must miss the cache.
+          key: pre-commit-${{ runner.os }}-${{ env.pythonLocation }}-${{ hashFiles('.pre-commit-config.yaml') }}
+
+      - name: Run pre-commit
+        run: pre-commit run --all-files --show-diff-on-failure
