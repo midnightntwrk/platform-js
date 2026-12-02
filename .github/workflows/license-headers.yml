@@ -1,0 +1,40 @@
+name: License Header Check
+
+# Fails when a checked file lacks the platform-js licence header. What is checked, and the header text, live in
+# `.licenserc.yaml`; `yarn license:check` and `yarn license:fix` run the same check locally (DEV_GUIDE.md → Licence
+# headers). There is no fix job: a commit pushed with GITHUB_TOKEN starts no workflow, so the fixed headers would go
+# unchecked, and the token cannot push to a fork's branch. Run `yarn license:fix` locally instead.
+on:
+  push:
+    branches: ['main']
+  pull_request:
+    branches: ['main']
+  merge_group:
+
+concurrency:
+  # Each pull request (by number) or ref gets its own group, per event, so runs of different events never cancel
+  # each other.
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  # Only pull request runs are replaced by a newer push; every commit on `main` gets a full result.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  license-header:
+    name: Check License Headers
+    runs-on: ubuntu-26.04
+    # A hung run must not hold the runner for GitHub's 6-hour default.
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check License Headers
+        uses: apache/skywalking-eyes/header@a196742f472feaffafea537ce5a2a4c3c53a8de4 # v0.9.0
+        # No token: `comment: never` in `.licenserc.yaml`, and the action gets an empty token.
+        with:
+          token: ''
