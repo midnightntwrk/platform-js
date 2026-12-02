@@ -17,6 +17,7 @@ ranges and configuration, written in TypeScript with [Effect](https://effect.web
 | Optional agentic workflow (flow charts)             | [`docs/AgenticWorkflow.md`](docs/AgenticWorkflow.md)                                                          |
 | Functional programming conventions (full, examples) | [`docs/CodingConventions.md`](docs/CodingConventions.md)                                                      |
 | Claude Code setup (settings, permissions, plugins)  | [`docs/ClaudeCode.md`](docs/ClaudeCode.md)                                                                    |
+| Release notes (when, drafting, saving, publishing)  | [`docs/ReleaseNotes.md`](docs/ReleaseNotes.md), copies in [`release-notes/`](release-notes/)                  |
 | Architectural decisions                             | [`docs/decisions/`](docs/decisions/) (MADR ADRs)                                                              |
 | Agent skill configuration                           | [`docs/agents/`](docs/agents/) (see Agent skills below)                                                       |
 | Hard rules for agents (load automatically)          | [`.claude/rules/`](.claude/rules/): `functional-style.md`, `testing.md`, `claude-config.md`, `code-review.md` |

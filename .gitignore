@@ -22,6 +22,9 @@ reports/
 # Agent working notes (grill records, plans, handoffs)
 .scratch/
 
+# Release-note drafts and gathered sources (docs/ReleaseNotes.md); never committed
+.rn-drafts/
+
 # skills CLI working directory (skills are copied into .claude/skills/)
 /.agents
 

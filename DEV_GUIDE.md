@@ -414,6 +414,10 @@ commit that set the version, pushes the `@midnightntwrk/platform-js@<version>` g
 from the changelog. Each step is skipped when already done, so if a run fails partway (published but not tagged, or
 tagged but no Release), re-run the failed `publish-stable` job and it finishes the release.
 
+**Release note.** After a stable release, never an RC or canary, a maintainer drafts its release note, commits it to
+`release-notes/` and publishes it as a separate `v<version>` GitHub Release:
+[`docs/ReleaseNotes.md`](docs/ReleaseNotes.md).
+
 **Release candidates.** A release candidate (RC) goes through the same release PR and `publish-stable` job, in
 Changesets pre-release mode. A PR enters it by committing `.changeset/pre.json`, written by
 `yarn changeset pre enter rc`. While that file says `"mode": "pre"`:
