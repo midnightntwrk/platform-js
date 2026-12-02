@@ -65,7 +65,7 @@ commit.
   - [`DEV_GUIDE.md`](DEV_GUIDE.md): local setup (including `pre-commit install`), branch names, commands and tests.
   - [`docs/CodingConventions.md`](docs/CodingConventions.md): how we write code here.
   - [`docs/ClaudeCode.md`](docs/ClaudeCode.md): recommended settings if you use Claude Code.
-  - [`docs/AgenticWorkflow.md`](docs/AgenticWorkflow.md): the issue-to-PR flow for agents.
+  - [`docs/AgenticWorkflow.md`](docs/AgenticWorkflow.md): an optional issue-to-PR workflow if you work with agents.
 
 ## Submitting Issues
 
@@ -87,17 +87,28 @@ it if it's relevant. Ensure the title is a clear summary of the requirement and 
 
 - **Pull Requests:** Code contributions are submitted via Pull Requests.
 - **Fork the Repository:** Create your own fork of the Midnight repository.
-- **Create a Branch:** Make your changes in a separate branch, named `<type>/<ticket>-<short-description>` (e.g.
-  `feat/123-network-id-parsing`). See [Branching Strategy](DEV_GUIDE.md#branching-strategy) in `DEV_GUIDE.md`.
+- **Create a Branch:** Make your changes in a separate branch. The recommended name is
+  `<type>/<ticket>-<short-description>` (e.g. `feat/123-network-id-parsing`). See
+  [Branching Strategy](DEV_GUIDE.md#branching-strategy) in `DEV_GUIDE.md`.
 - **Follow Coding Standards:** Adhere to the conventions in [`docs/CodingConventions.md`](docs/CodingConventions.md).
 - **Write Tests:** Include unit tests to cover your changes. See [Testing Tiers](DEV_GUIDE.md#testing-tiers) in
   `DEV_GUIDE.md`.
-- **Commit Messages:** Write clear and concise commit messages.
+- **Commit Messages:** Follow [Conventional Commits](https://www.conventionalcommits.org/):
+  `<type>(<scope>): <description>` (e.g. `feat(hex): add a prefix check`). Use the imperative mood, lower case and no
+  trailing period. Mark a breaking change with `!` after the type or scope (e.g. `feat(hex)!: ...`). Sign off every
+  commit (see [Developer Certificate of Origin](#developer-certificate-of-origin-dco)).
+- **AI Assistance:** If an AI tool helped with a commit, add the trailer `Assisted-by: AI <noreply@ai-assistant>` to its
+  message. Never list an AI as `Co-Authored-By`. On pull requests, a bot adds the `bot:ai-assisted` label when it finds
+  an AI-tooling signature in the PR (`.github/workflows/ai-assisted-label.yml`). On issues, say in the description that
+  the work is AI-assisted, and a maintainer will add the label.
 - **Add a Changeset:** If your change touches a package, run `yarn changeset` at the repo root and commit the file it
   writes to `.changeset/`. It records the version bump and the changelog line; the `Check for Changeset` CI job fails a
   PR that changes a package without one. Don't bump versions or edit `CHANGELOG.md` by hand. See
   [Versioning & releases](DEV_GUIDE.md#versioning--releases) in `DEV_GUIDE.md`.
-- **Submit Pull Request:** Submit your pull request to the appropriate branch in the main repository.
+- **Submit Pull Request:** Submit your pull request to the appropriate branch in the main repository. Use the pull
+  request template and fill in every section.
+- **Issue References:** Reference issues with a plain `#123`. Never use a closing keyword (`Closes`, `Fixes`,
+  `Resolves`): maintainers close issues by hand after QA.
 - **Please do not `--force` pushes** - doing so means that reviewers will have to re-review all commits in the PR rather
   than commits since last review.
 - **Code Review:** All pull requests undergo code review by project maintainers. Be prepared to address feedback from

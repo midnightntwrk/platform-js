@@ -3,8 +3,8 @@
 This guide is for maintainers and contributors to the **platform-js** repository. It covers local setup, branch names,
 the commands you can run, and how tests are organised.
 
-> 💡 Using Claude Code on this repo? Recommended personal settings are in [`docs/ClaudeCode.md`](docs/ClaudeCode.md).
-> The issue-to-PR flow for agents is in [`docs/AgenticWorkflow.md`](docs/AgenticWorkflow.md).
+> 💡 Using Claude Code on this repo? Recommended personal settings are in [`docs/ClaudeCode.md`](docs/ClaudeCode.md). An
+> optional workflow for building changes with agents is in [`docs/AgenticWorkflow.md`](docs/AgenticWorkflow.md).
 
 ---
 
@@ -292,6 +292,9 @@ changes the label. A new workflow pins the same label.
 ---
 
 ## Testing Tiers
+
+**Tests first.** For a new feature or a bug fix, write the test first and run it: see it fail, for the right reason,
+before you write the code. Never weaken a failing test to fit the code.
 
 ### Package tests
 
