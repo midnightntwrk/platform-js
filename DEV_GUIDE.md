@@ -71,26 +71,38 @@ tar -xOf packages/platform-js/*.tgz package/package.json | node -e '
 - **What it updates:** npm dependencies (the catalog in `.yarnrc.yml`, the package's `package.json`, and `yarn.lock`)
   and the GitHub Actions in `.github/workflows/`. Each action is pinned to a commit SHA (an exact, unchangeable commit)
   with its version in a trailing comment, and Renovate moves both together. It runs weekly. Its Dependency Dashboard, an
-  issue it keeps up to date, lists every pending and held update.
+  issue it keeps up to date, lists every pending update. The Dashboard is labelled `bot:renovate` and
+  `status:in-progress`, so it stays out of triage. The holds set in `renovate.json` (TypeScript and changesets, below)
+  don't show on the Dashboard: check them in `renovate.json`.
 - **Its PRs:** branches named `renovate/*`, labelled `bot:renovate`, with Conventional Commit titles. Minor and patch
-  updates share one PR, and major updates (a new first version number, which may break things) share another.
-  `@midnightntwrk` libraries get a group of their own; platform-js depends on none yet. Renovate PRs need no changeset:
-  `Check for Changeset` skips `renovate/*` branches.
+  updates share one PR, and major updates (a new first version number, which may break things) share another. An update
+  that only moves an action to a new commit SHA, with no new version, comes as a PR of its own. `@midnightntwrk`
+  libraries get a group of their own; platform-js depends on none yet.
+- **platform-js dependencies:** every update that changes `packages/*/package.json` goes in its own "platform-js
+  dependencies" PR. It changes what the published package installs, so it needs a changeset, and Renovate never writes
+  one: add it by hand ([Versioning & releases](#versioning--releases)) before you merge. `Check for Changeset` skips
+  `renovate/*` branches, so CI won't catch a missing one. Other Renovate PRs need no changeset.
 - **Catalog versions:** a root dev tool's update changes its entry under `catalog:` in `.yarnrc.yml`, not the root
-  `package.json`, which keeps saying `"catalog:"` ([Dependency versions](#dependency-versions)). Renovate does this on
-  its own, with no setting in `renovate.json`.
-- **The 7-day hold:** Renovate proposes a new version, npm or GitHub Action, only once it is 7 days old
-  (`minimumReleaseAge`). Yarn applies the same hold to npm on every install (`npmMinimalAgeGate: "7d"` in
-  `.yarnrc.yml`), so a version Renovate proposes is never one Yarn refuses to resolve. To take a newer version sooner,
-  wait out the hold; don't lower `npmMinimalAgeGate`. The hold lives in three places (two in `renovate.json`, one in
-  `.yarnrc.yml`): change all three together.
+  `package.json`, which keeps saying `"catalog:"` ([Dependency versions](#dependency-versions)). Every update raises the
+  catalog range, even when the old range already allowed the new version (`rangeStrategy: "bump"` for `.yarnrc.yml`), so
+  the catalog always shows the version in use.
+- **The 7-day hold:** Renovate proposes a new version (major, minor or patch), npm or GitHub Action, only once it is 7
+  days old (`minimumReleaseAge`). An update with no release date, such as a new commit SHA for an action, is not held.
+  Yarn holds npm versions for 7 days too (`npmMinimalAgeGate: "7d"` in `.yarnrc.yml`) whenever it picks a new version:
+  when you add a package or update `yarn.lock`, not when you install from an unchanged `yarn.lock`. Renovate waits as
+  long as Yarn does. To take a newer version sooner, wait out the hold; don't lower `npmMinimalAgeGate`. The hold lives
+  in three places (two in `renovate.json`, one in `.yarnrc.yml`): change all three together.
+- **Security fixes:** Dependabot's security PRs skip Renovate's hold but not Yarn's, so a fix released less than 7 days
+  ago may have to wait. For an urgent fix, list the package under `npmPreapprovedPackages` in `.yarnrc.yml` in the fix
+  PR, and remove it once the version is 7 days old.
 - **The TypeScript hold:** Renovate proposes no `typescript` at 6.1 or later, majors included
   (`allowedVersions: "<6.1.0"`). platform-js stays on TypeScript 6.0 while typescript-eslint supports only `<6.1.0`
   ([ADR-0002](docs/decisions/0002-stay-on-typescript-6.md)).
-- **The `changesets/action` hold:** no major updates. v2 of the action needs `@changesets/cli` v3, and the catalog pins
-  the CLI at v2.
-- **Dependabot** sends only security updates, switched on in the repo's security settings. It has no
-  `.github/dependabot.yml`, so it opens no version-update PRs.
+- **The changesets hold:** no major updates of `changesets/action` or `@changesets/cli`. v2 of the action needs v3 of
+  the CLI, so the two move to their next major together: lift the hold for both at once.
+- **Dependabot** is the one bot for security updates, switched on in the repo's security settings. It has no
+  `.github/dependabot.yml`, so it opens no version-update PRs. Renovate's own security PRs are off
+  (`vulnerabilityAlerts` in `renovate.json`), so no fix arrives twice.
 
 ---
 
@@ -235,8 +247,9 @@ error, a failing test or a broken build fails it. Run the same commands locally 
 
 A second workflow, `Check for Changeset` (`.github/workflows/check-changeset.yml`), runs on every pull request to
 `main`. It fails when the PR changes a package but adds no changeset ([Versioning & releases](#versioning--releases)).
-It skips release PRs (`changeset-release/*` branches) and Renovate and Dependabot PRs (`renovate/*`, `dependabot/*`),
-which never carry changesets.
+It skips release PRs (`changeset-release/*` branches) and Renovate and Dependabot PRs (`renovate/*`, `dependabot/*`). A
+Renovate or Dependabot PR that changes a package still needs a changeset, added by hand
+([Dependency updates (Renovate)](#dependency-updates-renovate)).
 
 A third, `Publish (dry run)` in the `CD` workflow (`.github/workflows/cd.yml`), runs on every pull request to `main`. It
 lints the workflows with actionlint, checks the publish-mode rule, rehearses a stable and a canary publish without
