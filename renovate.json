@@ -5,6 +5,10 @@
   "dependencyDashboard": {
     "enabled": true
   },
+  "dependencyDashboardLabels": ["bot:renovate", "status:in-progress"],
+  "vulnerabilityAlerts": {
+    "enabled": false
+  },
   "semanticCommits": "enabled",
   "rebaseWhen": "conflicted",
   "minimumReleaseAge": "7 days",
@@ -23,8 +27,8 @@
     {
       "description": [
         "Do not let a missing releaseTimestamp block an update whose type never has one.",
-        "minimumReleaseAgeBehaviour defaults to timestamp-required, so with any minimumReleaseAge set the branch-stage stability check reads a missing upgrade.releaseTimestamp as 'has not met minimum release age' and stays pending forever rather than ageing out (renovatebot/renovate#45236). config:best-practices pins digests via docker:pinDigests and helpers:pinGitHubActionDigests, so digest updates are a permanent class here: every GitHub Action in .github/workflows is pinned by commit SHA.",
-        "The update types listed mirror Renovate's own unsupported-type list in security.preset.ts, plus digest and pinDigest. For npm the preset already nulls most of them; this covers every other datasource, where no such carve-out exists."
+        "minimumReleaseAgeBehaviour defaults to timestamp-required, so with minimumReleaseAge set Renovate treats an update with no release date as too young, and its PR never opens. config:best-practices pins digests via docker:pinDigests and helpers:pinGitHubActionDigests, so digest updates are a permanent class here: every GitHub Action in .github/workflows is pinned by commit SHA.",
+        "The update types listed are the ones that carry no release date, plus digest and pinDigest. For npm the preset already exempts most of them from the age gate; this covers every other datasource, where no such exemption exists."
       ],
       "matchUpdateTypes": [
         "digest",
@@ -52,6 +56,20 @@
     },
     {
       "description": [
+        "Give updates to a published package's manifest a PR of their own. Such an update needs a changeset, which Renovate never writes, so it must stand apart from the root tool updates to be easy to spot."
+      ],
+      "groupName": "platform-js dependencies",
+      "matchFileNames": ["packages/**/package.json"]
+    },
+    {
+      "description": [
+        "Root dev tool versions live in the Yarn catalog in .yarnrc.yml. rangeStrategy bump raises the catalog range on every update, so the catalog always shows the version in use; the default would change only yarn.lock for an update inside the range."
+      ],
+      "matchFileNames": [".yarnrc.yml"],
+      "rangeStrategy": "bump"
+    },
+    {
+      "description": [
         "Keep TypeScript below 6.1. platform-js stays on TypeScript 6.0 (docs/decisions/0002-stay-on-typescript-6.md): typescript-eslint supports only typescript <6.1.0.",
         "allowedVersions also blocks majors (7.x). Lift or widen this rule only together with ADR-0002, once typescript-eslint supports the newer TypeScript."
       ],
@@ -60,11 +78,10 @@
     },
     {
       "description": [
-        "No major updates of changesets/action. changesets/action v2 requires @changesets/cli v3, and the repo pins CLI v2 (the catalog in .yarnrc.yml), so the release-PR job would fail with 'Changesets CLI v2 is not supported'.",
-        "Lift this when the CLI moves to v3, and rename the action inputs then: title -> pr-title, version -> version-script, setupGitUser is gone."
+        "No major updates of changesets/action or @changesets/cli. The action and the CLI move to their next major together: changesets/action v2 requires @changesets/cli v3, and fails the release-PR job with 'Changesets CLI v2 is not supported' on CLI v2. So neither major is proposed alone.",
+        "Lift this for both together, and rename the action's inputs as its v2 release notes say."
       ],
-      "matchManagers": ["github-actions"],
-      "matchPackageNames": ["changesets/action"],
+      "matchPackageNames": ["changesets/action", "@changesets/cli"],
       "matchUpdateTypes": ["major"],
       "enabled": false
     }
