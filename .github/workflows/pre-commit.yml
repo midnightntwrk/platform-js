@@ -1,7 +1,7 @@
 name: pre-commit
 
-# Runs every hook in `.pre-commit-config.yaml` over the whole repo. The pre-commit version is pinned in
-# `.github/requirements-pre-commit.txt`, where Renovate updates it (DEV_GUIDE.md → Local setup).
+# The pre-commit version is pinned in `.github/requirements-pre-commit.txt`, where Renovate updates it
+# (DEV_GUIDE.md → Dependency updates (Renovate)).
 on:
   push:
     branches: ['main']
@@ -13,7 +13,8 @@ concurrency:
   # Each pull request (by number) or ref gets its own group, per event, so runs of different events never cancel
   # each other.
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
-  # Only pull request runs are replaced by a newer push; every commit on `main` gets a full result.
+  # Only pull request runs are cancelled mid-run. Elsewhere a started run always finishes, but GitHub keeps at most one
+  # pending run per group: a queued run on `main` is replaced by a newer one, which still checks the whole tree.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions: {}
@@ -42,8 +43,14 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/pre-commit
-          # The hook virtualenvs point at the Python that built them, so a new Python must miss the cache.
-          key: pre-commit-${{ runner.os }}-${{ env.pythonLocation }}-${{ hashFiles('.pre-commit-config.yaml') }}
+          # The hook virtualenvs point at the Python that built them, so a new Python must miss the cache. So must a
+          # change to the hook config or to the pinned pre-commit version.
+          key: >-
+            pre-commit-${{ runner.os }}-${{ env.pythonLocation }}-${{ hashFiles('.pre-commit-config.yaml',
+            '.github/requirements-pre-commit.txt') }}
 
       - name: Run pre-commit
         run: pre-commit run --all-files --show-diff-on-failure
+
+      - name: Scan the tree for secrets
+        run: pre-commit run --hook-stage manual --all-files gitleaks-tree
