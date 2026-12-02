@@ -30,12 +30,12 @@ pipx install pre-commit      # or: uv tool install pre-commit
 pre-commit install
 ```
 
-The hooks are listed in [`.pre-commit-config.yaml`](.pre-commit-config.yaml): whitespace and end-of-file fixes, YAML and
-JSON validity, large files, merge-conflict markers, private keys, secret scanning (gitleaks), workflow linting
-(actionlint) and workflow security (zizmor), and shell scripts (shellcheck). Each hook installs its own tool on first
-run. Run them all by hand with `pre-commit run --all-files`. Prettier and ESLint are not hooks: run `yarn format` and
-`yarn lint` ([Commands](#commands)). CI runs the same hooks with the pre-commit version pinned in
-[`.github/requirements-pre-commit.txt`](.github/requirements-pre-commit.txt)
+[`.pre-commit-config.yaml`](.pre-commit-config.yaml) lists the hooks, and says why Prettier and ESLint are not among
+them. Most hooks install their own tool on first run, but shellcheck and actionlint run in Docker, so Docker must be
+running, as for `yarn license:check`. Run the hooks by hand with `pre-commit run --all-files`. For Prettier and ESLint,
+run `yarn format` and `yarn lint` ([Commands](#commands)). One hook, `gitleaks-tree`, is in the manual stage, so a
+commit never runs it: it scans the whole tree for secrets. CI runs it; run it by hand with
+`pre-commit run --hook-stage manual --all-files gitleaks-tree`. CI runs the same hooks
 ([Continuous integration](#continuous-integration)).
 
 ---
@@ -93,7 +93,7 @@ tar -xOf packages/platform-js/*.tgz package/package.json | node -e '
   changesets, below) don't show on the Dashboard: check them in `renovate.json`.
 - **Its PRs:** branches named `renovate/*`, labelled `bot:renovate`, with Conventional Commit titles. Minor and patch
   updates share one PR, and major updates (a new first version number, which may break things) share another. An update
-  that only moves an action to a new commit SHA, with no new version, comes as a PR of its own. `@midnightntwrk`
+  that only moves an action or hook to a new commit SHA, with no new version, comes as a PR of its own. `@midnightntwrk`
   libraries get a group of their own; platform-js depends on none yet.
 - **platform-js dependencies:** every update that changes `packages/*/package.json` goes in its own "platform-js
   dependencies" PR. It changes what the published package installs, so it needs a changeset, and Renovate never writes
@@ -280,10 +280,11 @@ licence header ([Licence headers](#licence-headers)). It is not a required statu
 
 A fifth, `pre-commit` (`.github/workflows/pre-commit.yml`), runs on every pull request, on every merge queue entry
 (`merge_group`), on every push to `main`, and by hand (`workflow_dispatch`). Its one job, also named `pre-commit`, runs
-`pre-commit run --all-files --show-diff-on-failure`: every hook in `.pre-commit-config.yaml`, with the pre-commit
-version pinned in `.github/requirements-pre-commit.txt` ([Local setup](#local-setup)). A fixer hook that would change a
-file fails the job and shows the diff; run `pre-commit run --all-files` locally and commit the result. It is not yet a
-required status check.
+`pre-commit run --all-files --show-diff-on-failure`: every hook in `.pre-commit-config.yaml` outside the manual stage
+([Local setup](#local-setup)). A second step runs the manual `gitleaks-tree` hook, which scans the whole checked-out
+tree for secrets. The pre-commit version is pinned in `.github/requirements-pre-commit.txt`. A fixer hook that would
+change a file fails the job and shows the diff; run `pre-commit run --all-files` locally and commit the result. It is
+not yet a required status check.
 
 Every job runs on `ubuntu-26.04`, a pinned GitHub-hosted image, never `ubuntu-latest`: the image changes only when a PR
 changes the label. A new workflow pins the same label.
