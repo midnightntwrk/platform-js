@@ -63,6 +63,35 @@ tar -xOf packages/platform-js/*.tgz package/package.json | node -e '
 '
 ```
 
+### Dependency updates (Renovate)
+
+[Renovate](https://docs.renovatebot.com/) is the one bot that proposes version updates. Its config is
+[`renovate.json`](renovate.json) at the repo root.
+
+- **What it updates:** npm dependencies (the catalog in `.yarnrc.yml`, the package's `package.json`, and `yarn.lock`)
+  and the GitHub Actions in `.github/workflows/`. Each action is pinned to a commit SHA (an exact, unchangeable commit)
+  with its version in a trailing comment, and Renovate moves both together. It runs weekly. Its Dependency Dashboard, an
+  issue it keeps up to date, lists every pending and held update.
+- **Its PRs:** branches named `renovate/*`, labelled `bot:renovate`, with Conventional Commit titles. Minor and patch
+  updates share one PR, and major updates (a new first version number, which may break things) share another.
+  `@midnightntwrk` libraries get a group of their own; platform-js depends on none yet. Renovate PRs need no changeset:
+  `Check for Changeset` skips `renovate/*` branches.
+- **Catalog versions:** a root dev tool's update changes its entry under `catalog:` in `.yarnrc.yml`, not the root
+  `package.json`, which keeps saying `"catalog:"` ([Dependency versions](#dependency-versions)). Renovate does this on
+  its own, with no setting in `renovate.json`.
+- **The 7-day hold:** Renovate proposes a new version, npm or GitHub Action, only once it is 7 days old
+  (`minimumReleaseAge`). Yarn applies the same hold to npm on every install (`npmMinimalAgeGate: "7d"` in
+  `.yarnrc.yml`), so a version Renovate proposes is never one Yarn refuses to resolve. To take a newer version sooner,
+  wait out the hold; don't lower `npmMinimalAgeGate`. The hold lives in three places (two in `renovate.json`, one in
+  `.yarnrc.yml`): change all three together.
+- **The TypeScript hold:** Renovate proposes no `typescript` at 6.1 or later, majors included
+  (`allowedVersions: "<6.1.0"`). platform-js stays on TypeScript 6.0 while typescript-eslint supports only `<6.1.0`
+  ([ADR-0002](docs/decisions/0002-stay-on-typescript-6.md)).
+- **The `changesets/action` hold:** no major updates. v2 of the action needs `@changesets/cli` v3, and the catalog pins
+  the CLI at v2.
+- **Dependabot** sends only security updates, switched on in the repo's security settings. It has no
+  `.github/dependabot.yml`, so it opens no version-update PRs.
+
 ---
 
 ## Branching Strategy
