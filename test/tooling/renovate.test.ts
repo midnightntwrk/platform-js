@@ -22,7 +22,8 @@ import { repoRoot } from './support.ts';
 
 // Renovate's config (`renovate.json`) must agree with the Yarn setup it updates (`.yarnrc.yml`): the release-age hold,
 // the TypeScript ceiling, the changesets hold and the catalog range strategy. `.yarnrc.yml` is read as text, so no
-// YAML parser is needed.
+// YAML parser is needed. It must also keep the pre-commit tooling current: the hook revs in `.pre-commit-config.yaml`
+// and the `pre-commit` pin in `.github/requirements-pre-commit.txt`.
 
 type PackageRule = {
   readonly matchDatasources?: readonly string[];
@@ -38,8 +39,12 @@ type PackageRule = {
 
 type RenovateConfig = {
   readonly minimumReleaseAge?: string;
+  readonly 'pre-commit'?: { readonly enabled?: boolean };
+  readonly pip_requirements?: { readonly managerFilePatterns?: readonly string[] };
   readonly packageRules: readonly PackageRule[];
 };
+
+const preCommitRequirements = '.github/requirements-pre-commit.txt';
 
 const readRepoFile = (file: string): string => fs.readFileSync(path.join(repoRoot, file), 'utf8');
 
@@ -100,5 +105,32 @@ describe('renovate.json', () => {
     const rules = renovate.packageRules.filter((rule) => rule.matchFileNames?.includes('.yarnrc.yml') === true);
 
     expect(rules.map((rule) => rule.rangeStrategy)).toEqual(['bump']);
+  });
+
+  // Renovate's pre-commit manager is opt-in: unless it is enabled, the hook revs are never updated.
+  it('should enable the pre-commit manager', () => {
+    expect(renovate['pre-commit']?.enabled).toBe(true);
+  });
+
+  it('should point the pip_requirements manager at the pre-commit requirements file', () => {
+    // Renovate reads a managerFilePatterns entry wrapped in slashes as a regex, any other entry as a glob.
+    const regexes = (renovate.pip_requirements?.managerFilePatterns ?? [])
+      .map((pattern) => /^\/(.*)\/$/.exec(pattern)?.[1])
+      .filter((body): body is string => body !== undefined)
+      .map((body) => new RegExp(body));
+
+    expect(regexes.some((regex) => regex.test(preCommitRequirements))).toBe(true);
+  });
+
+  // An exact `==` pin fixes the pre-commit version CI installs, and Renovate moves it only through a reviewed PR.
+  it('should pin pre-commit to an exact version in the requirements file', () => {
+    const pins = readRepoFile(preCommitRequirements)
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line !== '' && !line.startsWith('#'))
+      .filter((line) => /^pre-commit\b/.test(line));
+
+    expect(pins).toHaveLength(1);
+    expect(pins[0]).toMatch(/^pre-commit==\d+(\.\d+)*$/);
   });
 });

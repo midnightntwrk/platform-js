@@ -36,6 +36,7 @@ report() {
 # Each node script prints one offender per line and nothing when the check holds. A crash (unreadable or invalid
 # JSON) exits non-zero, which the caller reports as a FAIL so that it cannot pass as "no offenders".
 root_offenders() {
+  # shellcheck disable=SC2016 # `${...}` inside the single-quoted script is a JavaScript template literal
   node -e '
     const fs = require("node:fs");
     const manifest = JSON.parse(fs.readFileSync("package.json", "utf8"));
@@ -48,6 +49,7 @@ root_offenders() {
 }
 
 package_offenders() {
+  # shellcheck disable=SC2016 # `${...}` inside the single-quoted script is a JavaScript template literal
   node -e '
     const fs = require("node:fs");
     const path = require("node:path");

@@ -1,0 +1,2 @@
+# Only pre-commit is pinned; its own dependencies resolve fresh on each CI run.
+pre-commit==4.6.1
