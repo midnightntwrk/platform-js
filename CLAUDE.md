@@ -27,7 +27,8 @@ governs how review findings become fixes.
 
 ## Workflow
 
-The supported agentic flow is in `docs/AgenticWorkflow.md`. It replaces the skills' default flow:
+This repo's agentic flow (optional for contributors) is in `docs/AgenticWorkflow.md`. When you run these skills here,
+follow it; it replaces the skills' default flow:
 
 - Ready issue → `/implement #N`. Issue with open questions → `/grill-with-docs`, write the outcome into the issue
   **body** (never comments), `/clear`, `/implement #N`. Idea with no issue → `/grill-with-docs`, then `/to-tickets` in

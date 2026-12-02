@@ -158,9 +158,9 @@ Never hand-edit `effect-v3-to-v4`: the next update overwrites it, and the conten
 
 ### Matt Pocock's skills
 
-Enabled by the `mattpocock-skills@mattpocock` plugin above. This repo uses only some of them, in its own order (for
-example, never `/to-spec` or `/implement-spec`). See [AgenticWorkflow.md](AgenticWorkflow.md) for which skills to use
-and when.
+Enabled by the `mattpocock-skills@mattpocock` plugin above. If you follow the optional
+[agentic workflow](AgenticWorkflow.md), it uses only some of them, in its own order (for example, never `/to-spec` or
+`/implement-spec`); it lists which skills and when.
 
 ## Name collisions
 

@@ -65,7 +65,7 @@ commit.
   - [`DEV_GUIDE.md`](DEV_GUIDE.md): local setup (including `pre-commit install`), branch names, commands and tests.
   - [`docs/CodingConventions.md`](docs/CodingConventions.md): how we write code here.
   - [`docs/ClaudeCode.md`](docs/ClaudeCode.md): recommended settings if you use Claude Code.
-  - [`docs/AgenticWorkflow.md`](docs/AgenticWorkflow.md): the issue-to-PR flow for agents.
+  - [`docs/AgenticWorkflow.md`](docs/AgenticWorkflow.md): an optional issue-to-PR workflow if you work with agents.
 
 ## Submitting Issues
 
