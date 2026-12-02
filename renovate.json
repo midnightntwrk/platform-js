@@ -1,11 +1,15 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "labels": ["bot:renovate"],
-  "extends": ["config:best-practices", "schedule:weekly", ":disableRateLimiting"],
+  "extends": [
+    "config:best-practices",
+    "schedule:weekly",
+    ":disableRateLimiting"
+  ],
   "dependencyDashboard": {
-    "enabled": true
+    "enabled": true,
+    "labels": ["bot:renovate", "status:in-progress"]
   },
-  "dependencyDashboardLabels": ["bot:renovate", "status:in-progress"],
   "vulnerabilityAlerts": {
     "enabled": false
   },
@@ -58,7 +62,11 @@
     },
     {
       "groupName": "Midnight libraries and docker images",
-      "matchPackageNames": ["@midnightntwrk/**", "@midnight-ntwrk/**", "ghcr.io/midnight-ntwrk/**"]
+      "matchPackageNames": [
+        "@midnightntwrk/**",
+        "@midnight-ntwrk/**",
+        "ghcr.io/midnight-ntwrk/**"
+      ]
     },
     {
       "description": [
