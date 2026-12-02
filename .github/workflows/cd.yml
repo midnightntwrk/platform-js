@@ -456,10 +456,12 @@ jobs:
           # Changesets colours its output on Actions; the log is plain text, so the next step's checks match it.
           scripts/publish-canary.sh 2>&1 | sed -E 's/\x1b\[[0-9;]*m//g' | tee "$PUBLISH_LOG"
 
-      # `npm pack` only: the canary step has already built `dist/` with `dist:publish`.
+      # `npm pack` only: the canary step has already built `dist/` with `dist:publish`. The list of public package
+      # folders is worked out here once and written to `PACKAGE_DIRS`, so every later step checks the same packages.
       - name: Pack the snapshot
         env:
           TARBALL_DIR: ${{ runner.temp }}/tarballs
+          PACKAGE_DIRS: ${{ runner.temp }}/public-package-dirs
         run: |
           set -euo pipefail
           mkdir -p "$TARBALL_DIR"
@@ -472,36 +474,40 @@ jobs:
               .filter((dir) => !JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")).private)
               .forEach((dir) => console.log(dir));
           ')
+          printf '%s\n' "$DIRS" > "$PACKAGE_DIRS"
           while IFS= read -r DIR; do
             (cd "$DIR" && npm pack --pack-destination "$TARBALL_DIR")
           done <<< "$DIRS"
 
       # npm packs a package's `LICENSE` on its own but not its `NOTICE`, which ships only when `files` lists it. Every
-      # public package's tarball must hold both.
+      # public package's tarball must hold both. The packages checked are the ones the Pack step packed, read from
+      # `PACKAGE_DIRS`. Output that is not `npm pack` JSON fails the step with an `::error::` line, never a stack trace.
       - name: Check each tarball holds LICENSE and NOTICE
+        env:
+          PACKAGE_DIRS: ${{ runner.temp }}/public-package-dirs
         run: |
           set -euo pipefail
-          DIRS=$(node -e '
-            const fs = require("fs");
-            const path = require("path");
-            fs.readdirSync("packages")
-              .map((dir) => path.join("packages", dir))
-              .filter((dir) => fs.existsSync(path.join(dir, "package.json")))
-              .filter((dir) => !JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8")).private)
-              .forEach((dir) => console.log(dir));
-          ')
           FAILED=0
           while IFS= read -r DIR; do
             # shellcheck disable=SC2016 # `${...}` inside the single-quoted script is a JavaScript template literal
             (cd "$DIR" && npm pack --dry-run --json) | node -e '
-              const [pack] = JSON.parse(require("fs").readFileSync(0, "utf8"));
-              const paths = new Set(pack.files.map((file) => file.path));
+              const dir = process.argv[1];
+              let paths;
+              try {
+                const [pack] = JSON.parse(require("fs").readFileSync(0, "utf8"));
+                paths = new Set(pack.files.map((file) => file.path));
+              } catch {
+                console.error(`::error::${dir}: npm pack --dry-run --json gave no usable JSON`);
+                process.exit(1);
+              }
               const missing = ["LICENSE", "NOTICE"].filter((file) => !paths.has(file));
-              missing.forEach((file) => console.error(`::error::${process.argv[1]}: the packed tarball has no ${file}`));
-              if (missing.length === 0) console.log(`${process.argv[1]}: LICENSE and NOTICE packed`);
-              process.exit(missing.length > 0 ? 1 : 0);
+              if (missing.length > 0) {
+                missing.forEach((file) => console.error(`::error::${dir}: the packed tarball has no ${file}`));
+                process.exit(1);
+              }
+              console.log(`${dir}: LICENSE and NOTICE packed`);
             ' "$DIR" || FAILED=1
-          done <<< "$DIRS"
+          done < "$PACKAGE_DIRS"
           exit "$FAILED"
 
       # Every public package went through the dry-run canary publish with a real snapshot version, is still absent from
