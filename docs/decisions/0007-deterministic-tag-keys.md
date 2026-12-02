@@ -1,4 +1,4 @@
-# Key service and error tags with the Effect language service's deterministic pattern
+# Key service tags with the Effect language service's deterministic pattern
 
 - Status: accepted
 - Date: 2026-12-02
@@ -11,8 +11,12 @@ A `Context.Tag` key is the tag's runtime identity: two tags with the same key re
 that builds its own tag from the key string, or mixes two copies of the package, depends on the exact string. Changing a
 key is therefore a breaking change. The Effect language service's `deterministicKeys` rule, an `error` in
 `tsconfig.base.json`, expects each key to be derived from the package name, the source path under `src/` and the class
-name. The `Configuration` tags `Keys` and `Network` used a hand-written `<package>/Configuration#<Name>` key and turned
-the rule off on each. Which key should service and error tags carry?
+name. The class name is dropped when it equals the file name, ignoring case. The `Configuration` tags `Keys` and
+`Network` used a hand-written `<package>/Configuration#<Name>` key and turned the rule off on each. Which key should
+service tags carry?
+
+The rule's `error` target checks only `Data.TaggedError` and `Schema.TaggedError` classes. This repo's errors use
+`TypeIdError` (`packages/platform-js/src/effect/ParseError.ts`), so they fall outside the rule and this decision.
 
 ## Decision Drivers
 
@@ -36,12 +40,14 @@ and `tsconfig.base.json`'s `keyPatterns` need no change.
 
 ### Positive Consequences
 
-- Every new service or error tag gets its key from the rule, which fails the type-check lane when a key drifts.
+- Every new service tag gets its key from the rule. The editor and `yarn els:changed` (uncommitted work vs `HEAD`) flag
+  a key that drifts. CI does not run the language service; the unit test in
+  `packages/platform-js/src/effect/test/Configuration.test.ts` pins the `Keys` and `Network` keys.
 - A reader can tell from the key which module defines the tag.
 
 ### Negative Consequences
 
-- Moving or renaming a module that defines a tag changes its key, which is a breaking change: treat it as one.
+- Moving or renaming a module or tag class makes the rule require a new key, and adopting it is a breaking change.
 - 4.0.0 changes the `Keys` and `Network` keys from both 3.0.0 (`@midnight-ntwrk/platform-js/Configuration#Keys`) and
   4.0.0-rc.0 (`@midnightntwrk/platform-js/Configuration#Keys`). Consumers should use the exported tags, never a key
   string.
@@ -52,13 +58,14 @@ and `tsconfig.base.json`'s `keyPatterns` need no change.
 
 - Good, because the key mirrors the public import path plus the class name.
 - Good, because the rule checks every key, with no suppression and no change to `keyPatterns`.
-- Bad, because moving or renaming a module changes its tags' keys, which is a breaking change.
+- Bad, because moving or renaming a module or tag class makes the rule require a new key, and adopting it is a breaking
+  change.
 
 ### The default pattern with `src/effect/` skipped
 
 - Good, because the key is shorter.
 - Bad, because the key no longer matches the import path, which includes `effect/`.
-- Bad, because it changes the shared `keyPatterns` for every future tag and error.
+- Bad, because it changes the shared `keyPatterns` for every future service tag.
 
 ### Keep the hand-written keys and suppress the rule
 
