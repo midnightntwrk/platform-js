@@ -522,10 +522,11 @@ Effect.gen(function* () {
 
 Services are `Context.Tag` classes keyed by the package name, the module's path under `src/` and the class name
 (`'@midnightntwrk/platform-js/effect/Configuration/Network'`), the key the Effect language service's `deterministicKeys`
-rule expects ([ADR-0007](decisions/0007-deterministic-tag-keys.md)). Moving or renaming the class changes its key, which
-is a breaking change. A service's shape is either an interface in an `export declare namespace` beside it (the `Keys`
-service's shape is the `Keys` interface in `export declare namespace Configuration`), or an existing type (the `Network`
-service's shape is `NetworkId.NetworkId`). Layers build them with `Layer.effect` and are combined with `Layer.mergeAll`.
+rule expects ([ADR-0007](decisions/0007-deterministic-tag-keys.md)). The class name is dropped when it equals the file
+name, ignoring case. Moving the module or renaming the class makes the rule require a new key; adopting it is a breaking
+change. A service's shape is either an interface in an `export declare namespace` beside it (the `Keys` service's shape
+is the `Keys` interface in `export declare namespace Configuration`), or an existing type (the `Network` service's shape
+is `NetworkId.NetworkId`). Layers build them with `Layer.effect` and are combined with `Layer.mergeAll`.
 
 ```typescript
 // src/effect/Configuration.ts
