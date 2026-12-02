@@ -1,7 +1,7 @@
 # Release notes
 
-How to write the release note for a platform-js release, publish it on the GitHub Release, and keep a copy in
-[`release-notes/`](../release-notes/).
+How to write the release note for a platform-js release, keep a copy in [`release-notes/`](../release-notes/), and
+publish it as its own GitHub Release.
 
 The changelog (`packages/platform-js/CHANGELOG.md`) lists what changed. The release note is written for consumers on the
 Midnight component template: what the release is, who it affects, what breaks, how to migrate, and what is known to be
@@ -52,8 +52,9 @@ You review the draft, answer its questions, and publish.
 ### platform-js in the skill's manifest
 
 The skill reads each component's facts (repository, tag prefix, changelog path, npm package) from its
-`components-manifest.yaml`. Until platform-js is added there, give the skill a local copy of the manifest with this
-entry appended, and tell Claude to pass it with `--manifest <path>`:
+`components-manifest.yaml`, beside its `SKILL.md` in the installed plugin. Until platform-js is added there, copy that
+file to `.rn-drafts/components-manifest.yaml` (ignored by git), append this entry, and tell Claude to pass
+`--manifest .rn-drafts/components-manifest.yaml` to `gather`, `known-issues` and `render`:
 
 ```yaml
 platform-js:
@@ -119,8 +120,8 @@ Never edit the package Release: the `CD` workflow owns it, and the skill reads i
 tag points at the same commit as the package tag. The workflow only looks up `@midnightntwrk/platform-js@<version>`
 tags, so the `v` tag does not change what it publishes.
 
-1. Make a worktree for the change, with a `docs` branch named after its issue, for example
-   `docs/<issue>-release-note-<version>`.
+1. Open a `[Docs]` issue for the note (documentation template), then make a worktree for it, with a `docs` branch named
+   after the issue, for example `docs/<issue>-release-note-<version>`.
 2. Copy the rendered note to `release-notes/v<version>.md`:
 
    ```bash
@@ -129,8 +130,8 @@ tags, so the `v` tag does not change what it publishes.
 
 3. Format it with `yarn format:file release-notes/v<version>.md`. Prettier rewraps long lines; the rendered page does
    not change.
-4. Commit it as `docs(release-notes): add the platform-js <version> release note` and open a PR. The PR touches no
-   package folder, so it needs no changeset.
+4. Commit it as `docs(release-notes): add the platform-js <version> release note` and open a PR that refers to the issue
+   (`Refs #<issue>`). The PR touches no package folder, so it needs no changeset.
 5. After the PR merges, publish the committed file as the full-release GitHub Release, tagged `v<version>` on the
    package tag's commit. The first line tells readers which Release is which:
 
@@ -149,6 +150,9 @@ tags, so the `v` tag does not change what it publishes.
 
    `--latest=false` keeps the package Release marked Latest, as midnight-wallet does. Creating a tag and a Release
    publishes them: only a maintainer runs this.
+
+6. Check the new Release page, then close the issue with a comment naming the PR and the Release. The PR only refers to
+   the issue, so merging it does not close it.
 
 Never commit or publish `draft.md`, `provenance.md`, `gaps.md` or `sources.*`: they hold working notes and source
 citations.
