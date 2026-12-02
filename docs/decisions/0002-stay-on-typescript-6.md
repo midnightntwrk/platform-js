@@ -41,9 +41,9 @@ later, which `typescript-eslint` does not support.
 ### Negative Consequences
 
 - Bumps past 6.0 wait until `typescript-eslint` supports them.
-- Automated dependency updates must hold `typescript` below 6.1: the Renovate setup
-  ([#17](https://github.com/midnightntwrk/platform-js/issues/17)) needs a rule for the `typescript` entry in the Yarn
-  catalog (`.yarnrc.yml`), where the version lives.
+- Automated dependency updates must hold `typescript` below 6.1: `renovate.json` has a package rule
+  (`allowedVersions: "<6.1.0"`) for the `typescript` entry in the Yarn catalog (`.yarnrc.yml`), where the version lives.
+  Lift it together with this decision.
 - The move to TypeScript 7 needs a later decision, once `typescript-eslint` supports it and the Effect language service
   has a replacement that works with the Effect version in use.
 

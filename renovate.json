@@ -1,0 +1,89 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "labels": ["bot:renovate"],
+  "extends": ["config:best-practices", "schedule:weekly", ":disableRateLimiting"],
+  "dependencyDashboard": {
+    "enabled": true
+  },
+  "dependencyDashboardLabels": ["bot:renovate", "status:in-progress"],
+  "vulnerabilityAlerts": {
+    "enabled": false
+  },
+  "semanticCommits": "enabled",
+  "rebaseWhen": "conflicted",
+  "minimumReleaseAge": "7 days",
+  "packageRules": [
+    {
+      "description": [
+        "Hold npm updates for the same 7 days as Yarn's npmMinimalAgeGate (7d in .yarnrc.yml), so Renovate never proposes a version Yarn will quarantine.",
+        "The top-level minimumReleaseAge does not achieve this on its own: config:best-practices extends security:minimumReleaseAgeNpm, which sets minimumReleaseAge to 3 days via a packageRule on matchDatasources npm, and a matching packageRule overrides top-level config. Without this rule the effective npm gate is 3 days.",
+        "matchUpdateTypes is load-bearing, not decoration. The same preset sets minimumReleaseAge to null for npm pin, replacement, bump, lockfileUpdate, rollback and lockFileMaintenance updates, because those types carry no releaseTimestamp. A rule matching the datasource alone would come after those carve-outs and clobber them back to an age gate they cannot satisfy, leaving their PRs permanently pending. Listing only the version-bump types leaves the carve-outs intact."
+      ],
+      "matchDatasources": ["npm"],
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "minimumReleaseAge": "7 days",
+      "internalChecksFilter": "strict"
+    },
+    {
+      "description": [
+        "Do not let a missing releaseTimestamp block an update whose type never has one.",
+        "minimumReleaseAgeBehaviour defaults to timestamp-required, so with minimumReleaseAge set Renovate treats an update with no release date as too young, and its PR never opens. config:best-practices pins digests via docker:pinDigests and helpers:pinGitHubActionDigests, so digest updates are a permanent class here: every GitHub Action in .github/workflows is pinned by commit SHA.",
+        "The update types listed are the ones that carry no release date, plus digest and pinDigest. For npm the preset already exempts most of them from the age gate; this covers every other datasource, where no such exemption exists."
+      ],
+      "matchUpdateTypes": [
+        "digest",
+        "pinDigest",
+        "pin",
+        "replacement",
+        "bump",
+        "lockfileUpdate",
+        "rollback",
+        "lockFileMaintenance"
+      ],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
+      "groupName": "All dependencies (non-major)",
+      "matchUpdateTypes": ["patch", "minor"]
+    },
+    {
+      "groupName": "All dependencies (major)",
+      "matchUpdateTypes": ["major"]
+    },
+    {
+      "groupName": "Midnight libraries and docker images",
+      "matchPackageNames": ["@midnightntwrk/**", "@midnight-ntwrk/**", "ghcr.io/midnight-ntwrk/**"]
+    },
+    {
+      "description": [
+        "Give updates to a published package's manifest a PR of their own. Such an update needs a changeset, which Renovate never writes, so it must stand apart from the root tool updates to be easy to spot."
+      ],
+      "groupName": "platform-js dependencies",
+      "matchFileNames": ["packages/**/package.json"]
+    },
+    {
+      "description": [
+        "Root dev tool versions live in the Yarn catalog in .yarnrc.yml. rangeStrategy bump raises the catalog range on every update, so the catalog always shows the version in use; the default would change only yarn.lock for an update inside the range."
+      ],
+      "matchFileNames": [".yarnrc.yml"],
+      "rangeStrategy": "bump"
+    },
+    {
+      "description": [
+        "Keep TypeScript below 6.1. platform-js stays on TypeScript 6.0 (docs/decisions/0002-stay-on-typescript-6.md): typescript-eslint supports only typescript <6.1.0.",
+        "allowedVersions also blocks majors (7.x). Lift or widen this rule only together with ADR-0002, once typescript-eslint supports the newer TypeScript."
+      ],
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<6.1.0"
+    },
+    {
+      "description": [
+        "No major updates of changesets/action or @changesets/cli. The action and the CLI move to their next major together: changesets/action v2 requires @changesets/cli v3, and fails the release-PR job with 'Changesets CLI v2 is not supported' on CLI v2. So neither major is proposed alone.",
+        "Lift this for both together, and rename the action's inputs as its v2 release notes say."
+      ],
+      "matchPackageNames": ["changesets/action", "@changesets/cli"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
+  ]
+}
