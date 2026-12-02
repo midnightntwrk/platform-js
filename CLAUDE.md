@@ -84,7 +84,7 @@ yarn format:file <files>     # prettier --write on the files named
 yarn test:tooling            # tests for the root scripts, turbo.json and Vitest configs (test/tooling/)
 yarn check-barrel-exports    # every src/effect/ module re-exported from its index.ts, nothing from internal/
 yarn license:check           # licence header on every .ts/.js/.mjs/.cjs/.sh file (.licenserc.yaml; needs Docker)
-yarn license:fix             # add missing headers; never replaces a wrong one, and puts it above a .mjs shebang
+yarn license:fix             # add missing headers; never replaces a wrong one; puts it above a .js/.mjs shebang: move that back
 yarn verify:check            # typecheck, typecheck:root, format:check, lint, lint:root, check-barrel-exports
 yarn verify:test             # the unit lane, plus test:tooling
 yarn verify:integration      # the integration lane
@@ -112,7 +112,7 @@ One package, `packages/platform-js/` (`@midnightntwrk/platform-js`, ESM). Module
 type (`Hex`, `NetworkId`, `ContractAddress`, `CoinPublicKey`, `IntegerRange`, `Configuration`, ...), with private
 helpers in `src/effect/internal/`. Errors are `TypeId`-based (`src/effect/ParseError.ts`). `tsc` compiles `src/`
 straight to `dist/` (`tsconfig.build.json`; `tsconfig.publish.json` drops the maps for publishing). The package ships
-only `dist/` (`.js` and `.d.ts`).
+`dist/` (`.js` and `.d.ts`) plus `LICENSE`, `NOTICE`, `README.md` and `package.json`.
 
 The `.ts` source is the source of truth: relative imports end in `.ts`, and `tsc` rewrites them to `.js`
 ([ADR-0003](docs/decisions/0003-typescript-source-as-source-of-truth.md)). Public entry points are the `exports` in the

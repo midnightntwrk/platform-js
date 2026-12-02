@@ -2,5 +2,5 @@
 '@midnightntwrk/platform-js': patch
 ---
 
-Ship a `NOTICE` file in the package, beside the `LICENSE`, and give every source file the platform-js licence header.
-No API change.
+Ship a `NOTICE` file in the package, beside the `LICENSE`, and replace the inherited licence header in every source
+file with the platform-js one. No API change.

@@ -159,26 +159,30 @@ Every `.ts`, `.js`, `.mjs`, `.cjs` and `.sh` file starts with the platform-js li
 (`This file is part of platform-js.`, `Copyright (C) Midnight Foundation`, `SPDX-License-Identifier: Apache-2.0`, then
 the Apache-2.0 notice). `.licenserc.yaml` at the root holds the header text and the paths checked and ignored. The
 `License Header Check` workflow checks it with [skywalking-eyes](https://github.com/apache/skywalking-eyes) on every
-pull request ([Continuous integration](#continuous-integration)).
+pull request to `main` ([Continuous integration](#continuous-integration)). The header goes after the shebang, in any
+file that has one.
 
-`yarn license:check` and `yarn license:fix` run the same tool locally, through its Docker image
-(`apache/skywalking-eyes` 0.9.0, pinned by digest), against the same `.licenserc.yaml`, so they need Docker running.
-Give a new file its header with `yarn license:fix`, or copy one from a file of the same kind. Two things fix mode does
-not do:
+`yarn license:check` and `yarn license:fix` run the same release locally, against the same `.licenserc.yaml`: CI builds
+the tool from the pinned action source, while the scripts run the published Docker image of that release
+(`apache/skywalking-eyes:0.9.0`, pinned by digest), so they need Docker running. Give a new file its header with
+`yarn license:fix`, or copy one from a file of the same kind. Two things fix mode does not do:
 
 - **It never replaces a wrong header.** It only adds a header to a file that lacks one, so a file with another header
-  (copied code, an old year) ends up with two. Delete the old block first, then run `yarn license:fix`.
+  (copied code, an old year) ends up with two. The check then passes that file, so CI will not catch the leftover.
+  Delete the old block first, then run `yarn license:fix`.
 - **It does not know shebangs in JavaScript.** In a `.js` or `.mjs` file that starts with `#!/usr/bin/env node`, it puts
   the header above the shebang, and Node then fails to parse the file. Move the shebang back to line 1. In `.sh` files
   it keeps the shebang first.
 
 In a git worktree, the container cannot reach the main `.git`, so the tool walks the whole folder rather than the git
-tree. `.licenserc.yaml` ignores the gitignored working folders (`.scratch/`, `.repos/`, `.agents/`, `.direnv/`) for that
-reason; add any other folder of untracked scripts there before you run the check.
+tree. `.licenserc.yaml` ignores the gitignored working folders (`.scratch/`, `.repos/`, `.agents/`, `.direnv/`,
+`.idea/`) for that reason; add any other folder of untracked scripts there before you run the check.
 
-The tool is pinned in three places, all at skywalking-eyes 0.9.0: the action's commit SHA in
-`.github/workflows/license-headers.yml`, and the image digest in both `license:check` and `license:fix` in the root
-`package.json`. Bump all three together, so CI and the local scripts run the same version.
+The tool is pinned in three places, all at skywalking-eyes 0.9.0: the action's commit SHA (with a `# v0.9.0` comment) in
+`.github/workflows/license-headers.yml`, and the image tag and digest (`apache/skywalking-eyes:0.9.0@sha256:…`) in both
+`license:check` and `license:fix` in the root `package.json`. Bump all three together, so CI and the local scripts run
+the same release. `test/tooling/license-headers.test.ts` (`yarn test:tooling`) fails when the two scripts name different
+images, or when the image tag and the action's version comment differ.
 
 ### Known failures today
 
@@ -211,9 +215,9 @@ uploading, checks each packed tarball holds `LICENSE` and `NOTICE`, and installs
 project to import every entry point and type-check it under `node10`, `nodenext` and `bundler`
 ([Releasing](#releasing)).
 
-A fourth, `License Header Check` (`.github/workflows/license-headers.yml`), runs on every pull request to `main` and on
-every push to `main`. It fails when a checked file lacks the platform-js licence header
-([Licence headers](#licence-headers)). It is not a required status check.
+A fourth, `License Header Check` (`.github/workflows/license-headers.yml`), runs on every pull request to `main`, on
+every merge queue entry (`merge_group`) and on every push to `main`. It fails when a checked file lacks the platform-js
+licence header ([Licence headers](#licence-headers)). It is not a required status check.
 
 Every job runs on `ubuntu-26.04`, a pinned GitHub-hosted image, never `ubuntu-latest`: the image changes only when a PR
 changes the label. A new workflow pins the same label.

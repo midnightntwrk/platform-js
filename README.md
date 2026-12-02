@@ -114,8 +114,8 @@ yarn lint     # lint each package and the root configs
 ### Software Package Data Exchange (SPDX)
 
 Every source file starts with this header, which carries the Software Package Data Exchange (SPDX) short-form
-identifier. Shell scripts use `#` comments, after the shebang. The `License Header Check` workflow checks it
-([`DEV_GUIDE.md` → Licence headers](DEV_GUIDE.md#licence-headers)).
+identifier. Shell scripts use `#` comments. The header goes after the shebang, in any file that has one. The
+`License Header Check` workflow checks it ([`DEV_GUIDE.md` → Licence headers](DEV_GUIDE.md#licence-headers)).
 
 ```ts
 /*

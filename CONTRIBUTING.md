@@ -109,9 +109,9 @@ it if it's relevant. Ensure the title is a clear summary of the requirement and 
 - **Testing:** New functionality must include corresponding unit tests (see
   [Testing Tiers](DEV_GUIDE.md#testing-tiers)).
 - **Documentation:** Code changes should be accompanied by proposed relevant documentation updates.
-- **License:** All contributions must be compatible with the project's license. Every `.ts`, `.js`, `.mjs`, `.cjs` and
-  `.sh` file must start with this licence header (`#` comments in shell scripts, after the shebang). The
-  `License Header Check` workflow checks it, and `yarn license:fix` adds it
+- **License:** All contributions must be compatible with the project's licence. Every `.ts`, `.js`, `.mjs`, `.cjs` and
+  `.sh` file must start with this licence header (`#` comments in shell scripts), after the shebang, in any file that
+  has one. The `License Header Check` workflow checks it, and `yarn license:fix` adds it
   ([`DEV_GUIDE.md` → Licence headers](DEV_GUIDE.md#licence-headers)):
 
 ```ts
@@ -131,8 +131,7 @@ it if it's relevant. Ensure the title is a clear summary of the requirement and 
  */
 ```
 
-Other files that can hold a comment should carry the same header where possible. Where one cannot, a copy of the Apache
-2.0 or the repository's top-level LICENSE file in the same directory is required.
+Files the check does not cover (JSON, YAML, Markdown) carry no header; the top-level LICENSE covers them.
 
 ## Support and Communication:
 
