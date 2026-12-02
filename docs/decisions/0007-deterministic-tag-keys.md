@@ -48,6 +48,12 @@ and `tsconfig.base.json`'s `keyPatterns` need no change.
 
 ## Pros and Cons of the Options
 
+### The language service's default pattern, with `src/` skipped
+
+- Good, because the key mirrors the public import path plus the class name.
+- Good, because the rule checks every key, with no suppression and no change to `keyPatterns`.
+- Bad, because moving or renaming a module changes its tags' keys, which is a breaking change.
+
 ### The default pattern with `src/effect/` skipped
 
 - Good, because the key is shorter.
