@@ -14,7 +14,7 @@ ranges and configuration, written in TypeScript with [Effect](https://effect.web
 | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
 | Contribution workflow                               | [`CONTRIBUTING.md`](CONTRIBUTING.md)                                                                          |
 | Setup, branching, commands, testing tiers           | [`DEV_GUIDE.md`](DEV_GUIDE.md)                                                                                |
-| How we build changes with agents (flow charts)      | [`docs/AgenticWorkflow.md`](docs/AgenticWorkflow.md)                                                          |
+| Optional agentic workflow (flow charts)             | [`docs/AgenticWorkflow.md`](docs/AgenticWorkflow.md)                                                          |
 | Functional programming conventions (full, examples) | [`docs/CodingConventions.md`](docs/CodingConventions.md)                                                      |
 | Claude Code setup (settings, permissions, plugins)  | [`docs/ClaudeCode.md`](docs/ClaudeCode.md)                                                                    |
 | Architectural decisions                             | [`docs/decisions/`](docs/decisions/) (MADR ADRs)                                                              |
@@ -27,8 +27,8 @@ governs how review findings become fixes.
 
 ## Workflow
 
-This repo's agentic flow (optional for contributors) is in `docs/AgenticWorkflow.md`. When you run these skills here,
-follow it; it replaces the skills' default flow:
+This repo's agentic flow (optional for contributors) is in `docs/AgenticWorkflow.md`. When you run Matt Pocock's skills
+here, follow it; it replaces the skills' default flow:
 
 - Ready issue → `/implement #N`. Issue with open questions → `/grill-with-docs`, write the outcome into the issue
   **body** (never comments), `/clear`, `/implement #N`. Idea with no issue → `/grill-with-docs`, then `/to-tickets` in

@@ -6,39 +6,35 @@ required, and any editor, tool or AI assistant is fine. Whatever you use, the
 [rules for every change](#rules-for-every-change) apply. If you do use these skills here, this flow replaces their
 default one (grill → spec → tickets → implement): we never write a separate spec, and every change is one ticket.
 
-Setup (plugins, permissions, skills): [`docs/ClaudeCode.md`](ClaudeCode.md). Branch names, commands and tests:
+Setup (plugins, permissions, skills): [`docs/ClaudeCode.md`](ClaudeCode.md). Commands:
 [`DEV_GUIDE.md`](../DEV_GUIDE.md).
 
 ## Rules for every change
 
-These apply however you work, with or without agents:
-
 - **Tests first:** [`DEV_GUIDE.md` → Testing Tiers](../DEV_GUIDE.md#testing-tiers).
-- **Branch names:** [`DEV_GUIDE.md` → Branching Strategy](../DEV_GUIDE.md#branching-strategy).
-- **Commits:** [Conventional Commits](https://www.conventionalcommits.org/), signed off
-  ([`CONTRIBUTING.md` → Developer Certificate of Origin](../CONTRIBUTING.md#developer-certificate-of-origin-dco)).
+- **Branch names** (recommended pattern): [`DEV_GUIDE.md` → Branching Strategy](../DEV_GUIDE.md#branching-strategy).
+- **Commits:** Conventional Commits, signed off
+  ([`CONTRIBUTING.md` → Code Contribution Process](../CONTRIBUTING.md#code-contribution-process)).
 - **A changeset for any package change:**
   [`DEV_GUIDE.md` → Versioning & releases](../DEV_GUIDE.md#versioning--releases).
 - **Issues and PRs** use the [issue templates](../.github/ISSUE_TEMPLATE/) and the
-  [PR template](../.github/PULL_REQUEST_TEMPLATE.md), and are linked as
-  [`docs/agents/issue-tracker.md`](agents/issue-tracker.md) says (plain `#123` links, no closing keywords, closed by
-  hand after QA).
-- **Org labels only:** [`docs/agents/triage-labels.md`](agents/triage-labels.md).
-- **AI-assisted work** is disclosed: an `Assisted-by: AI <noreply@ai-assistant>` commit trailer, and the
-  `bot:ai-assisted` label on issues and PRs.
+  [PR template](../.github/PULL_REQUEST_TEMPLATE.md); issue references:
+  [`CONTRIBUTING.md` → Code Contribution Process](../CONTRIBUTING.md#code-contribution-process).
+- **Labels** are applied by maintainers and bots, from the org's set only: never create one, never `ready-for-agent` or
+  `ready-for-human` ([`docs/agents/triage-labels.md`](agents/triage-labels.md)).
+- **AI assistance** is disclosed:
+  [`CONTRIBUTING.md` → Code Contribution Process](../CONTRIBUTING.md#code-contribution-process).
 
 ## Rules for this workflow
 
 - **You approve every outward step.** Before any commit, push, PR, issue edit or comment, Claude shows the diff and the
   exact content and waits for your explicit "yes".
-- **You review the failing test at the gate.** Every behaviour change goes through the `test-first` skill: the test is
-  written, seen failing for the right reason, and reviewed by you before any implementation. A failing test is never
-  weakened.
+- **You review the failing test at the gate.** The `test-first` skill stops once the test fails for the right reason,
+  for your review, before any implementation.
 - **One issue holds the plan.** Grill outcomes are written into the issue **body**, not added as comments, so the body
   is always the current plan. Body edits are shown as a diff first.
 - **One change, one ticket.** If a change needs more than one ticket, split the idea into separate changes instead.
 - **No local notes needed.** The issue body, the branch and the PR hold a change's state.
-- **Never `ready-for-agent` or `ready-for-human`.**
 
 ## Pick your path
 
