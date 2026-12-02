@@ -97,7 +97,8 @@ yarn verify:changed          # format:changed, lint:changed, then els:changed
 yarn publint                 # publish build, then publint --strict on the package
 yarn package                 # publish build, then npm pack (the .tgz lands in the package folder)
 yarn clean                   # remove dist, coverage, reports and tsconfig.*.tsbuildinfo
-pre-commit run --all-files   # every hook in .pre-commit-config.yaml, as CI's pre-commit job runs them
+pre-commit run --all-files   # every commit-stage hook in .pre-commit-config.yaml; needs pre-commit (DEV_GUIDE.md → Local setup)
+pre-commit run --hook-stage manual --all-files gitleaks-tree   # the manual-stage hook CI's pre-commit job also runs (.github/workflows/pre-commit.yml)
 yarn changeset status --since=origin/main   # the CI changeset check: fails if a package changed without one
 
 cd packages/platform-js      # the package folder
