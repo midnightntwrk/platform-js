@@ -106,8 +106,11 @@ run they accepted, it says `Pending`, and the note is still publishable. QA's li
 (see [Updating a published note](#updating-a-published-note)).
 
 QA does not run a release with no new features, such as a migration or a maintenance release. For one of those, use the
-`CI` workflow run on the release commit instead, and record why in `provenance.md`. Find the run with
-`gh run list --commit "$(git rev-parse '@midnightntwrk/platform-js@<version>^{commit}')" --workflow CI`.
+`CI` workflow run on the release commit instead. Find the run with
+`gh run list --commit "$(git rev-parse '@midnightntwrk/platform-js@<version>^{commit}')" --workflow CI`. The line has no
+room for the reason, so say it in the High-level summary, as the 4.0.0 note does ("a migration release with no new
+features, so QA did not run it; its test evidence is the CI run on the release commit"), and record it in
+`provenance.md`.
 
 ## Saving and publishing the note
 
