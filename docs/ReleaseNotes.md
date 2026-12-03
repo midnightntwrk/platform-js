@@ -100,9 +100,14 @@ Claude then runs the skill's steps:
 Read `gaps.md` before you publish: it is the list of things the skill could not check. To change the wording, ask Claude
 to edit `draft.md` and render again; never edit `publish.md` by hand.
 
-**Test evidence.** The note has a Test evidence line. Until QA gives a link to the run they accepted, it says `Pending`,
-and the note is still publishable. QA's link goes in later as a follow-up edit (see
-[Updating a published note](#updating-a-published-note)).
+**Test evidence.** The note has a Test evidence line, and it holds one value only: a link,
+`Internal: <system>, run <id>` or `Pending`. Lint flags anything else, such as a sentence. Until QA gives a link to the
+run they accepted, it says `Pending`, and the note is still publishable. QA's link goes in later as a follow-up edit
+(see [Updating a published note](#updating-a-published-note)).
+
+QA does not run a release with no new features, such as a migration or a maintenance release. For one of those, use the
+`CI` workflow run on the release commit instead, and record why in `provenance.md`. Find the run with
+`gh run list --commit "$(git rev-parse '@midnightntwrk/platform-js@<version>^{commit}')" --workflow CI`.
 
 ## Saving and publishing the note
 
@@ -159,7 +164,7 @@ citations.
 
 ## Updating a published note
 
-For QA's Test evidence link, or a fact that has changed since publication: ask Claude to update the draft in
+For the Test evidence link, or a fact that has changed since publication: ask Claude to update the draft in
 `.rn-drafts/platform-js-<version>/`, render and lint it again, then repeat steps 2 to 4 above with a commit such as
 `docs(release-notes): add the QA evidence to the platform-js <version> release note`. After it merges, update the full
 release's body (step 5's file, with `gh release edit "v<version>" --notes-file …` in place of `gh release create`). Keep
