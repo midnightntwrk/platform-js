@@ -256,8 +256,23 @@ after `yarn install --immutable`. Tests waits for all three and passes only when
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Build          | `yarn dist`, then `yarn publint`                                                                                                                       |
 | General Checks | `git diff --exit-code` after the install, `yarn typecheck`, `yarn lint`, `bash scripts/check-source-guards.sh`, then `bash scripts/check-manifests.sh` |
-| Unit Tests     | `yarn test`                                                                                                                                            |
+| Unit Tests     | `yarn test`, then the coverage table in the job summary and the `test-reports` artifact (below)                                                        |
 | Tests          | waits for the three jobs above; passes only when all succeed                                                                                           |
+
+Unit Tests shows its results in the job summary and on the pull request, so most failures need no raw log:
+
+- Vitest's `github-actions` reporter, which the package config adds only on GitHub Actions, annotates failing tests
+  (inline on the pull request's diff when the failing line is in it, otherwise in the check's annotations) and writes
+  the test totals to the job summary. A test file that fails to load (a missing import, say) is annotated at the failing
+  line. Two failures get no annotation: an unhandled error (an unhandled rejection, say), with or without a stack, and a
+  test file that does not compile (a syntax error), which shows only as a failed file in the totals.
+- A later step adds a coverage table per package. When the test step failed, it also says so, since a run can fail with
+  no failed test in the totals: a test file that failed to load, a coverage threshold, an unhandled error or the step's
+  timeout. Where no annotation names the cause, it is in the job log.
+- The `test-reports` artifact (kept 14 days) holds the junit and html test reports, also when a test fails, and the
+  coverage reports, which Vitest writes only when every test passes. A run stopped by the timeout writes no reports. To
+  read the html report, unzip the artifact, run `npx vite preview --outDir <folder>/platform-js/reports/all` and open
+  `/test-report.html` at the address it prints.
 
 **`Tests` is the status check for `main` to require** (a repo setting, made by a maintainer): a lint error, a type
 error, a failing test or a broken build fails it. Run the same commands locally before you push ([Commands](#commands)).

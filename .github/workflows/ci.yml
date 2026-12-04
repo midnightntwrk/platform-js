@@ -171,8 +171,38 @@ jobs:
       - name: Install dependencies
         run: yarn install --immutable
 
+      # On GitHub Actions the package's Vitest config adds the `github-actions` reporter, which annotates failing tests
+      # (inline on a pull request's diff when the failing line is in it) and writes the test totals to this job's
+      # summary. The step's own timeout, inside the job's, makes a hung run fail this step rather than cancel the job,
+      # so the steps below still report it.
       - name: Run unit tests
+        id: unit-tests
+        timeout-minutes: 10
         run: yarn test
+
+      # Each package's coverage goes into the step summary beside the test totals, with a note when the test step
+      # failed (the script says why both are needed). A package with no coverage is noted, not an error: the test step
+      # is what fails the job.
+      - name: Add the coverage to the job summary
+        if: ${{ !cancelled() }}
+        env:
+          TEST_OUTCOME: ${{ steps.unit-tests.outcome }}
+        run: bash scripts/ci-coverage-summary.sh
+
+      # The junit and html test reports, uploaded when a test fails too (a run stopped by the timeout writes none), and
+      # the coverage reports, which exist only when every test passed. `overwrite` replaces the artifact of an earlier
+      # attempt when the job is re-run.
+      - name: Upload the test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-reports
+          path: |
+            packages/*/reports/all/
+            packages/*/coverage/all/
+          if-no-files-found: warn
+          overwrite: true
+          retention-days: 14
 
   tests:
     name: Tests
