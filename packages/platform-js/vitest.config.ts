@@ -67,6 +67,15 @@ export default defineConfig({
         },
       },
     ],
-    reporters: ['default', ['junit', { outputFile: outputs.junitFile }], ['html', { outputFile: outputs.htmlFile }]],
+    // Vitest adds its `github-actions` reporter by itself only when `reporters` is unset, so naming the junit and html
+    // reports here would drop it. On GitHub Actions it annotates failing tests (inline on a pull request's diff when
+    // the failing line is in it) and writes the test totals to the job summary; elsewhere it would only print workflow
+    // commands into the log, so it is left out.
+    reporters: [
+      'default',
+      ['junit', { outputFile: outputs.junitFile }],
+      ['html', { outputFile: outputs.htmlFile }],
+      ...(process.env.GITHUB_ACTIONS === 'true' ? (['github-actions'] as const) : []),
+    ],
   },
 });

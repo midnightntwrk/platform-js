@@ -16,9 +16,11 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { resolveConfig } from 'vitest/node';
 
 import packageConfig from '../../packages/platform-js/vitest.config.ts';
+import { testOutputs } from '../../vitest.outputs.ts';
 import { makeTempDir, removeDir, repoRoot, run } from './support.ts';
 
 const pkg = '@midnightntwrk/platform-js';
@@ -140,6 +142,31 @@ describe('platform-js vitest config', () => {
 
     expect(result.stdout + result.stderr).toContain('does not meet global threshold');
     expect(result.status).not.toBe(0);
+  });
+
+  it.each<[string, string | undefined, readonly string[]]>([
+    ['add the github-actions reporter on GitHub Actions', 'true', ['github-actions']],
+    ['leave the github-actions reporter out elsewhere', undefined, []],
+  ])("should %s, beside the junit and html reports in the lane's folder", async (_, githubActions, extra) => {
+    vi.stubEnv('GITHUB_ACTIONS', githubActions);
+    // The package's `test` script, the one CI runs, so the reports land in the `all` lane's folder.
+    vi.stubEnv('npm_lifecycle_event', 'test');
+    try {
+      const { vitestConfig } = await resolveConfig({
+        root: packageDir,
+        config: path.join(packageDir, 'vitest.config.ts'),
+      });
+      const { junitFile, htmlFile } = testOutputs('all');
+
+      expect(vitestConfig.reporters).toEqual([
+        ['default', {}],
+        ['junit', { outputFile: junitFile }],
+        ['html', { outputFile: htmlFile }],
+        ...extra.map((reporter) => [reporter, {}]),
+      ]);
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it('should keep every unit test out of the integration project', () => {
