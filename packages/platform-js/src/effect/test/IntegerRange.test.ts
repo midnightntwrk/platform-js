@@ -92,8 +92,11 @@ describe('IntegerRange', () => {
       ['1.5..3', { _tag: 'Exclusive', min: 5, max: 3 }],
       ['..5', { _tag: 'Exclusive', min: 0, max: 5 }],
       ['x1..=2y', { _tag: 'Inclusive', min: 1, max: 2 }],
+      ['1..-5', { _tag: 'Exclusive', min: 1, max: 0 }],
+      ['1..2.5', { _tag: 'Exclusive', min: 1, max: 2 }],
+      ['1..2..3', { _tag: 'Exclusive', min: 1, max: 2 }],
     ])('should read the string %o leniently as %o', (input, value) => {
-      // Type cast required because: `'..5'` and `'x1..=2y'` do not fit the input's `${number}` template.
+      // Type cast required because: `'..5'`, `'x1..=2y'` and `'1..2..3'` do not fit the input's `${number}` template.
       expect(IntegerRange.from(input as never).value).toEqual(value);
     });
 
