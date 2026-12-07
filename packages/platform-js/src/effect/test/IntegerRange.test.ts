@@ -70,6 +70,40 @@ describe('IntegerRange', () => {
       expect(range).not.toBe(source);
       expect(range.value).toEqual(source.value);
     });
+
+    it.each(['', '1.2'])('should throw an Error naming the string %o, which has no `..` in it', (input) => {
+      // Type cast required because: the input type admits only strings with `..`, and this one has none.
+      expect(() => IntegerRange.from(input as never)).toThrowError(new Error(`Invalid IntegerRange: ${input}`));
+    });
+
+    it.each<[string, unknown]>([
+      ['a number', 42],
+      ['a tuple of three numbers', [1, 2, 3]],
+      ['a pair that is not two numbers', [1, '2']],
+    ])('should throw an Error for %s', (_, input) => {
+      // Type cast required because: the input is neither a string nor a pair of numbers, which the type rules out.
+      expect(() => IntegerRange.from(input as never)).toThrowError(new Error('Invalid IntegerRange'));
+    });
+
+    // The string forms are read leniently, as the `IntegerRangeInput` documentation describes: the unsigned digits
+    // either side of the first `..` are used, an empty bound is 0, and everything else is dropped.
+    it.each<[string, IntegerRange.IntegerRangeValue]>([
+      ['-1..5', { _tag: 'Exclusive', min: 1, max: 5 }],
+      ['1.5..3', { _tag: 'Exclusive', min: 5, max: 3 }],
+      ['..5', { _tag: 'Exclusive', min: 0, max: 5 }],
+      ['x1..=2y', { _tag: 'Inclusive', min: 1, max: 2 }],
+    ])('should read the string %o leniently as %o', (input, value) => {
+      // Type cast required because: `'..5'` and `'x1..=2y'` do not fit the input's `${number}` template.
+      expect(IntegerRange.from(input as never).value).toEqual(value);
+    });
+
+    // As the `IntegerRange` documentation says, construction checks neither that the bounds are integers nor their order.
+    it.each<[readonly [number, number]]>([[[5, 1]], [[1.5, 3]], [[Number.NaN, 3]]])(
+      'should keep the unchecked bounds of the tuple %o',
+      ([min, max]) => {
+        expect(IntegerRange.from([min, max]).value).toEqual({ _tag: 'Exclusive', min, max });
+      },
+    );
   });
 
   describe('isIntegerRange', () => {
